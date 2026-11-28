@@ -261,7 +261,8 @@ app.addEventListener('click', async (ev) => {
     case 'nlquick': case 'nltpl': {   // tomläget: skapa en lista direkt (snabbstart eller mall)
       const tp = act === 'nltpl' ? S.state.tpls.find((x) => x.id === id) : null, q = QUICK.find((x) => x[1] === id);
       if (!tp && !q) return;
-      const st = q ? S.state.stores.find((x) => x.type === id) : null;
+      // Snabbstart utan butik av typen (2026-11-28): skapa butiken (t.ex. Apotek 💊), så listan får rätt ikon och gångordning.
+      const st = q ? (S.state.stores.find((x) => x.type === id) || newStore(S.state, self.I18N.tr(q[0]), id)) : null;
       const nl = newList(S.state, { name: tp ? tp.name : self.I18N.tr(q[0]), store: st?.id }, today()); if (!nl) return;
       if (tp) applyTemplate(nl, tp);
       S.state.last = nl.id; persist(); openList(nl.id); focusAdd(); return;

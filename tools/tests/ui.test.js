@@ -290,6 +290,10 @@ T.test('Listor: + Ny lista flyter ovanför menyn; tomläget har snabbstarter', a
   T.eq(qa('.quick-chips .chip').length, 3);
   await act('nlquick', 'food');
   T.ok(q('.list-view') && listByName('Veckohandling')?.store === 's1', 'lista med matbutiken');
+  await act('leditopen'); await act('ldel');   // tillbaka till tomläget
+  await act('nlquick', 'pharmacy');   // 2026-11-28: utan apoteksbutik skapas en, så listan får 💊
+  const ap = stored().stores.find((x) => x.id === listByName('Apotek')?.store);
+  T.ok(ap && ap.type === 'pharmacy' && ap.icon === '💊', JSON.stringify(ap));
   await act('lclose');
 });
 T.test('export → import ger samma data; ogiltig data hoppas över', async () => {

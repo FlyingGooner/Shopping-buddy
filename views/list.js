@@ -73,15 +73,12 @@ export function viewList() {
       el('button', { class: 'btn-tonal pill', 'data-act': 'lshare', text: 'Dela som text' }),
       el('button', { class: 'link danger', 'data-act': 'ldel', text: 'Ta bort' })));
   if (S.sel) return el('section', { class: 'card layer list-view' }, head, selBar(l), itemGroups(l, false, 'isel'));
-  const sug = suggest();
   return el('section', { class: 'card layer list-view' }, head,
     S.ledit ? listEdit(l) : null,
     el('div', { class: 'add-wrap' },
       el('input', { type: 'search', id: 'add-q', class: 'search', value: S.q, placeholder: 'Lägg till vara', 'aria-label': 'Lägg till vara', autocomplete: 'off', enterkeyhint: 'done', maxlength: 120 }),
       el('ul', { class: 'add-res', id: 'add-res' }, addResults())),
-    sug.length ? el('div', { class: 'sugg' }, el('h2', { class: 'sub-h', text: 'Förslag' }),
-      el('div', { class: 'chips' }, sug.map((s, i) => el('button', { class: 'chip sugg-chip', 'data-act': 'sugg', 'data-i': i, title: suggWhy(s) },
-        el('span', { 'data-no-tr': '', text: '+ ' + itemName(s) }), el('small', { class: 'why', text: suggWhy(s) }))))) : null,
+    el('div', { id: 'sugg' }, suggBox()),
     S.state.tpls.length ? el('div', { class: 'chips tpl-chips' }, el('span', { class: 'muted small', text: 'Från mall:' }),
       S.state.tpls.map((t) => el('button', { class: 'chip', 'data-act': 'tplapply', 'data-id': t.id, 'data-no-tr': '', text: t.name }))) : null,
     n ? itemBox(l) : el('p', { class: 'muted empty-hint', text: 'Skriv en vara ovan, t.ex. 2 mjölk, 500 g köttfärs eller jeans strl 32.' }),
@@ -90,6 +87,12 @@ export function viewList() {
       el('button', { class: 'btn-tonal pill', 'data-act': 'lshare', disabled: !n, text: 'Dela som text' }),
       el('button', { class: 'btn-tonal pill', 'data-act': 'impopen', text: 'Importera text' }),
       el('button', { class: 'btn-tonal pill', 'data-act': 'tplsave', disabled: !n, text: 'Spara som mall' })));
+}
+export function suggBox() {
+  const sug = suggest();
+  return sug.length ? el('div', { class: 'sugg' }, el('h2', { class: 'sub-h', text: 'Förslag' }),
+    el('div', { class: 'chips' }, sug.map((s, i) => el('button', { class: 'chip sugg-chip', 'data-act': 'sugg', 'data-i': i, title: suggWhy(s) },
+      el('span', { 'data-no-tr': '', text: '+ ' + itemName(s) }), el('small', { class: 'why', text: suggWhy(s) }))))) : null;
 }
 export const suggWhy = (s) => (s.kind === 'forgot' ? 'glömdes sist' : s.kind === 'usual' ? `${s.times} av ${s.of} senaste` : `var ${s.every}:e dag`);
 

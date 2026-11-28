@@ -6,7 +6,7 @@ import { save, loadFailed, cleanText, parseEntry, lookup, guessCat, rememberOwn,
 import { today, S, setOpen, el, cur, itemName } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
 import { viewLists, viewNewList, QUICK } from './views/lists.js';
-import { viewList, addResults, results, suggest, itemGroups } from './views/list.js';
+import { viewList, addResults, results, suggest, itemGroups, suggBox } from './views/list.js';
 import { viewShop } from './views/shop.js';
 import { viewHistory, historyList } from './views/history.js';
 import { viewSettings, viewStore } from './views/settings.js';
@@ -199,7 +199,16 @@ function addEntry(entry, hit) {
   }
   const r = addItem(l, { ...entry, name: found.name, cat: found.cat, ref: found.ref });
   if (!r) { snackbar(`Högst ${LIM.items} varor per lista`, null, null, 3000); return; }
-  touch(l); S.q = ''; persist(); render(); focusAdd();
+  touch(l); S.q = ''; persist();
+  // Tangentbordet ska stå kvar: rita bara om varorna och förslagen när fältet och varulistan redan finns.
+  const inp = document.getElementById('add-q');
+  if (inp && document.getElementById('items') && !S.ask) {
+    inp.value = ''; document.getElementById('add-res')?.replaceChildren();
+    document.getElementById('sugg')?.replaceChildren(...[suggBox()].filter(Boolean));
+    for (const b of app.querySelectorAll('[data-act="lshare"], [data-act="tplsave"]')) b.disabled = false;
+    clearTimeout(tickTimer); refreshItems(); inp.focus();
+    app.querySelector(`.item-li[data-id="${r.item.id}"]`)?.classList.add('added');
+  } else { render(); focusAdd(); }
   if (r.merged) snackbar(`${itemName(r.item)}: antal ${r.item.n}${r.item.unit ? ' ' + r.item.unit : ''}`, null, null, 2500);
 }
 // Bocka av utan att rita om hela vyn: raden markeras direkt (animation), sedan ritas bara varulistan om (#items).
@@ -443,9 +452,21 @@ app.addEventListener('input', (ev) => {
   if (t.id === 'o-q') { S.oq = t.value; const pos = t.selectionStart; render(); const n = document.getElementById('o-q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch { /* search */ } } }
 });
 app.addEventListener('keydown', (ev) => {
+  // Pilar mellan sökfältet och träffarna, Escape tömmer fältet.
+  if (ev.target.closest?.('#add-q, #add-res') && ['ArrowDown', 'ArrowUp', 'Escape'].includes(ev.key)) {
+    const rows = [...app.querySelectorAll('#add-res .res-row')], i = rows.indexOf(ev.target), inp = document.getElementById('add-q');
+    if (ev.key === 'Escape') { if (inp.value) { ev.preventDefault(); inp.value = ''; S.q = ''; document.getElementById('add-res').replaceChildren(); inp.focus(); } return; }
+    ev.preventDefault();
+    const next = ev.key === 'ArrowDown' ? rows[i + 1] : i > 0 ? rows[i - 1] : inp;
+    next?.focus(); return;
+  }
   if (ev.key !== 'Enter') return;
   const id = ev.target.id;
-  if (id === 'add-q') { ev.preventDefault(); app.querySelector('#add-q') && (S.q = ev.target.value); const e = parseEntry(S.q); if (e.name) addEntry(e, null); return; }
+  if (id === 'add-q') {   // Enter: känd vara som den är, annars bästa träffen, annars fråga kategori. Fältet behåller fokus.
+    ev.preventDefault(); S.q = ev.target.value; const e = parseEntry(S.q); if (!e.name) return;
+    const top = lookup(S.state, e.name) ? null : results()[0];
+    addEntry(top ? { ...e, name: top.name } : e, top || null); return;
+  }
   if (id === 's-new') { ev.preventDefault(); app.querySelector('[data-act="snew"]')?.click(); }
   if (id === 'nl-name' || id === 'nl-store') { ev.preventDefault(); app.querySelector('[data-act="nlcreate"]')?.click(); }
 });

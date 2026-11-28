@@ -202,17 +202,22 @@ export function qtyText(it) {
 
 /* ---------- Sökning i katalogen och egna varor ---------- */
 // Träff: 0 = namnet börjar med texten, 1 = ett ord eller sökord börjar med den, 2 = delord. Egna varor vinner över katalogen vid samma namn.
+// Normaliserade namn cachas (katalogen ändras inte), så att sökningen hänger med i varje tangent.
+const normCache = new Map();
+const normC = (s) => { let v = normCache.get(s); if (v === undefined) { v = [norm(s), norm(s).split(/[\s-]+/)]; if (normCache.size < 20000) normCache.set(s, v); } return v; };
 function score(q, names) {
   let best = 9;
   for (const nm of names) {
-    const n = norm(nm);
+    if (!nm) continue;
+    const [n, words] = normC(nm);
     if (!n) continue;
-    if (n.startsWith(q)) best = Math.min(best, 0);
-    else if (n.split(/[\s-]+/).some((w) => w.startsWith(q))) best = Math.min(best, 1);
-    else if (n.includes(q)) best = Math.min(best, 2);
+    if (n.startsWith(q)) return 0;
+    if (best > 1 && words.some((w) => w.startsWith(q))) best = 1;
+    else if (best > 2 && n.includes(q)) best = 2;
   }
   return best;
 }
+// Sökning: bästa träff först; det man ofta köpt (senaste klara listorna) lyfts före andra lika bra träffar och en nivå uppåt.
 export function search(state, query, type = 'food', max = 8) {
   const q = norm(query);
   if (!q) return [];
@@ -225,17 +230,22 @@ export function search(state, query, type = 'food', max = 8) {
     const s = score(q, [it.sv, it.en, ...(it.words || [])]);
     if (s < 9) hits.push({ name: it.sv, en: it.en, cat: it.cat, ref: it.id, s });
   }
-  const rank = (h) => h.s * 100 + (pref.includes(h.cat) ? 0 : 50) + (h.own ? 0 : 1);
-  const freq = boughtCount(state);   // lika bra träffar: det man brukar köpa först (som Fitness buddys Senaste)
+  const freq = boughtCount(state);
   for (const h of hits) h.times = freq.get(norm(h.name)) || 0;
+  const rank = (h) => h.s * 100 + (pref.includes(h.cat) ? 0 : 50) + (h.own ? 0 : 1) - (h.times ? 60 + Math.min(h.times, 10) * 2 : 0);
   return hits.sort((a, b) => rank(a) - rank(b) || b.times - a.times || a.name.length - b.name.length || a.name.localeCompare(b.name, 'sv')).slice(0, max);
 }
-// Hur många av de senaste 60 klara listorna som har varan (norm(namn) → antal).
+// Hur många av de senaste 60 klara listorna som har varan (norm(namn) → antal). Cachas tills listorna ändras.
+let bcKey = '', bcVal = null;
 export function boughtCount(state, last = 60) {
+  const done = state.lists.filter((x) => x.x);
+  const key = last + ':' + done.length + ':' + done.map((l) => l.id + l.x + l.items.length).join(',');
+  if (bcVal && key === bcKey) return bcVal;
   const m = new Map();
-  for (const l of state.lists.filter((x) => x.x).sort((a, b) => (a.x < b.x ? 1 : -1)).slice(0, last)) {
+  for (const l of done.sort((a, b) => (a.x < b.x ? 1 : -1)).slice(0, last)) {
     for (const n of new Set(l.items.map((x) => norm(x.name)))) m.set(n, (m.get(n) || 0) + 1);
   }
+  bcKey = key; bcVal = m;
   return m;
 }
 // Exakt namn i egna varor eller katalogen (sv eller en) → { name, cat, ref? }; annars null.

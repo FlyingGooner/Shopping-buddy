@@ -255,3 +255,14 @@ T.test('Runda 7: inklistrad text från anteckningsappar – kryssrutor, numrerin
   T.eq(r.map((e) => [e.name, e.done || 0]), [['Mjölk', 0], ['Ost', 0], ['Smör', 1], ['Kaffe', 0], ['Te', 0], ['Banan', 1]]);
   T.eq(parseLines('1.5 kg potatis\nbröd').map((e) => e.name), ['Potatis', 'Bröd'], '1.5 kg är antal, ingen numrering');
 });
+
+T.test('Förbättring 3: ofta köpt lyfts en nivå i sökningen, cache följer listorna', () => {
+  const s = defaults();
+  const word = search(s, 'kram', 'food', 8).find((h) => h.s === 1);
+  if (word) {
+    T.ok(search(s, 'kram', 'food', 8)[0].name !== word.name || search(s, 'kram')[0].s === 1);
+    doneList(s, '', '2026-11-01', [word.name]);
+    T.eq(search(s, 'kram', 'food', 8)[0].name, word.name, 'ofta köpt först');
+  }
+  const t0 = Date.now(); for (let i = 0; i < 200; i++) search(s, 'm' + 'jölk'.slice(0, i % 4)); T.ok(Date.now() - t0 < 1500, 'snabb');
+});

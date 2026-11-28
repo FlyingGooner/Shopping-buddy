@@ -41,6 +41,15 @@ T.test('sökning: "tand" visar Tandkräm först; tryck lägger till', async () =
   i.value = 'tandtr'; i.dispatchEvent(new Event('input', { bubbles: true })); await T.wait();
   await act('ares'); T.ok(listByName('Coop').items.some((x) => x.name === 'Tandtråd'));
   T.eq(q('#add-q').value, '', 'fältet töms');
+  const inp = q('#add-q'); inp.focus();
+  await type('tandbo');
+  T.ok(listByName('Coop').items.some((x) => x.name === 'Tandborste'), 'Enter tar bästa träffen');
+  T.ok(q('#add-q') === inp && document.activeElement === inp, 'samma fält, behåller fokus');
+  inp.value = 'tand'; inp.dispatchEvent(new Event('input', { bubbles: true })); await T.wait();
+  inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  T.ok(document.activeElement === q('#add-res .res-row'), 'pil ner till träffarna');
+  document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  T.eq([inp.value, qa('#add-res li').length], ['', 0], 'Escape tömmer');
 });
 T.test('förslag: butikens vanliga (Kaffe i 3 av 4) – tryck lägger till', async () => {
   const chips = qa('.sugg-chip').map((c) => c.textContent);

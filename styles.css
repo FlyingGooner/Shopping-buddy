@@ -917,3 +917,8 @@ main:has(.new-fab) { padding-bottom: 150px; }
 .items { gap: 4px; }
 .done-group .cat-h { color: var(--on-surface-variant); }
 @media (prefers-reduced-motion: reduce) { .item-li.ticked .item-box { animation: none; } }
+/* Runda 3: ny vara blinkar till i listan */
+.item-li.added { animation: sb-added .9s ease-out; }
+@keyframes sb-added { from { background: var(--primary-container); } }
+@media (prefers-reduced-motion: reduce) { .item-li.added { animation: none; } }
+.res-row:focus-visible { outline-offset: -3px; }

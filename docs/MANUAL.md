@@ -33,7 +33,7 @@ Hjälp i appen (Inställningar → Hjälp och manual) byggs från den här filen
 - Spara som mall sparar listans varor (t.ex. Tacokväll). Mallarna står under sökfältet i varje lista: tryck för att lägga till alla varor.
 
 ## Handla
-- Fliken Handla visar listan med dagens datum, annars den du senast öppnade, med stor text. Har du flera listor väljer du överst.
+- Fliken Handla visar listan med dagens datum, annars den du senast öppnade, med stor text. Har du flera listor väljer du överst, eller sveper åt sidan för nästa lista. Stapeln under rubriken visar hur mycket som är avbockat.
 - Tryck för att bocka av. Skärmen hålls tänd medan du handlar (om telefonen stöder det).
 
 ## Historik

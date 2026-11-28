@@ -867,3 +867,7 @@ a.link { display: inline-flex; align-items: center; text-decoration: none; }
 .item-li.sel.on .item-box { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .item-li.sel.done .item-name { text-decoration: none; }
 .btn-tonal.danger { color: var(--cheat); }
+.shop-progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 3px; background: var(--surface-container-high); overflow: hidden; margin: 0 0 10px; -webkit-appearance: none; appearance: none; }
+.shop-progress::-webkit-progress-bar { background: var(--surface-container-high); }
+.shop-progress::-webkit-progress-value { background: var(--primary); border-radius: 3px; }
+.shop-progress::-moz-progress-bar { background: var(--primary); }

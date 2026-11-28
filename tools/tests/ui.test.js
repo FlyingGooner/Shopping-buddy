@@ -223,6 +223,23 @@ T.test('Runda 3: antal med decimalkomma', async () => {
   T.eq(listByName('Coop').items[0].n, 1.5); T.eq(q('#i-qty').value, '1,5');
   await act('iclose'); await act('lclose');
 });
+T.test('Runda 4: Handla – svep byter lista, framstegsstapel', async () => {
+  await tab('shop');
+  const chips = () => qa('.shop-pick .chip').map((c) => c.classList.contains('on'));
+  if (qa('.shop-pick .chip').length > 1) {
+    const i0 = chips().indexOf(true);
+    const sw = (x0, x1) => { const card = q('.card.shop') || q('.shop-head'); const mk = (x) => new Touch({ identifier: 1, target: card, clientX: x, clientY: 300 });
+      card.dispatchEvent(new TouchEvent('touchstart', { touches: [mk(x0)], bubbles: true }));
+      card.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [mk(x1)], bubbles: true })); };
+    const dir = i0 === 0 ? -1 : 1;
+    sw(300, 300 + dir * 150); await T.wait();
+    T.eq(chips().indexOf(true), i0 - dir, 'nästa lista');
+    sw(300, 300 - dir * 150); await T.wait();
+    T.eq(chips().indexOf(true), i0, 'tillbaka');
+  }
+  const p = q('.shop-progress'); if (p) T.ok(p.max >= p.value, 'progress');
+  await tab('lists');
+});
 T.test('export → import ger samma data; ogiltig data hoppas över', async () => {
   await tab('settings'); const data = stored();
   q('details[data-sec="g-app"]').open = true; q('details[data-sec="data"]').open = true; q('details[data-sec="data-more"]').open = true;

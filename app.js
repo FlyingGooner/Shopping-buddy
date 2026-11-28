@@ -508,6 +508,27 @@ app.addEventListener('change', (ev) => {
   });
 })();
 
+/* ---------- Handla: svep sidledes = nästa/föregående lista (som ligorna i Football) ---------- */
+function shopStep(dir) {
+  const all = activeLists(S.state); if (all.length < 2) return;
+  const i = all.findIndex((x) => x.id === S.shopId), next = all[i + dir];
+  if (!next) return;
+  S.shopId = next.id; S.state.last = next.id; persist(); render();
+  document.querySelector('.shop-pick .chip.on')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+}
+(() => {
+  let t0 = null;
+  app.addEventListener('touchstart', (e) => {
+    const p = e.touches[0];
+    t0 = view === 'shop' && e.touches.length === 1 && !e.target.closest('.shop-pick, input, select, textarea') ? { x: p.clientX, y: p.clientY } : null;
+  }, { passive: true });
+  app.addEventListener('touchend', (e) => {
+    if (!t0) return;
+    const p = e.changedTouches[0], dx = p.clientX - t0.x, dy = p.clientY - t0.y; t0 = null;
+    if (Math.abs(dx) >= CONFIG.swipePx && Math.abs(dx) > 1.5 * Math.abs(dy)) shopStep(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
+
 /* ---------- Installera, uppdatera, service worker ---------- */
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installPrompt = e; if (view === 'settings') render(); });
 let filePick = false;
@@ -515,6 +536,7 @@ app.addEventListener('click', (ev) => { if (ev.target.id === 'import-file') file
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') { wakeLock(); return; }
   if (filePick) { filePick = false; return; }
+  purgeTrash(S.state, today());   // appen kan ha stått öppen över natten (som Football: uppdatera när den visas igen)
   if (!document.activeElement?.matches?.('input, textarea, select')) render(); else wakeLock();
   setTimeout(maybeAskBackup, 300);
 });

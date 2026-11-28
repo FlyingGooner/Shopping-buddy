@@ -33,7 +33,7 @@ The in-app Help (Settings → Help and manual) is built from this file with `nod
 - Save as template saves the list's items (e.g. Taco night). Templates are shown below the search field in every list: tap to add all its items.
 
 ## Shop
-- The Shop tab shows the list with today's date, otherwise the one you opened last, in large text. With several lists you choose at the top.
+- The Shop tab shows the list with today's date, otherwise the one you opened last, in large text. With several lists you choose at the top, or swipe sideways for the next list. The bar under the heading shows how much is ticked off.
 - Tap to tick off. The screen stays on while you shop (if the phone supports it).
 
 ## History

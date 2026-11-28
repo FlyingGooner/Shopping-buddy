@@ -196,6 +196,33 @@ T.test('Runda 2: sökträffen visar vad som redan finns i listan, och det skrivn
   T.ok(q('[data-act="askcat"]'), 'okänd vara → frågar kategori'); await act('askclose');
   i.value = ''; S_clear(); await act('lclose');
 });
+T.test('Runda 3: markera flera varor – flytta och ta bort på en gång, Bakåt lämnar läget', async () => {
+  await act('lopen', listByName('Coop').id);
+  for (const t of ['tvål', 'schampo', 'tandborste']) await type(t);
+  const n = listByName('Coop').items.length;
+  await act('leditopen'); await act('selopen');
+  T.ok(q('.sel-bar') && !q('#add-q'), 'markeringsläget');
+  const ids = listByName('Coop').items.filter((x) => ['Tvål', 'Schampo'].includes(x.name)).map((x) => x.id);
+  for (const id of ids) await act('isel', id);
+  T.ok(q('.sel-top b').textContent.startsWith('2'), q('.sel-top b').textContent);
+  change(q('[data-act="selmove"]'), '+'); await T.wait();
+  T.eq(listByName('Coop').items.length, n - 2);
+  T.ok(!q('.sel-bar'), 'läget stängs');
+  q('#snack-action').click(); await T.wait(); T.eq(listByName('Coop').items.length, n, 'Ångra');
+  await act('leditopen'); await act('selopen'); await act('selall');
+  await back(); T.ok(!q('.sel-bar') && q('#add-q'), 'Bakåt lämnar markeringsläget');
+  await act('leditopen'); await act('selopen');
+  await act('isel', ids[0]); await act('seldel'); T.eq(listByName('Coop').items.length, n - 1);
+  q('#snack-action').click(); await T.wait();
+  await act('lclose');
+});
+T.test('Runda 3: antal med decimalkomma', async () => {
+  await act('lopen', listByName('Coop').id);
+  const id = listByName('Coop').items[0].id; await act('iedit', id);
+  change(q('#i-qty'), '1,5'); await T.wait();
+  T.eq(listByName('Coop').items[0].n, 1.5); T.eq(q('#i-qty').value, '1,5');
+  await act('iclose'); await act('lclose');
+});
 T.test('export → import ger samma data; ogiltig data hoppas över', async () => {
   await tab('settings'); const data = stored();
   q('details[data-sec="g-app"]').open = true; q('details[data-sec="data"]').open = true; q('details[data-sec="data-more"]').open = true;

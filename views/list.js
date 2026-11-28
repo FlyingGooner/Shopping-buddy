@@ -29,14 +29,14 @@ export const results = () => { const l = cur(); return l ? search(S.state, S.q.r
 export const suggest = () => { const l = cur(); return l ? suggestions(S.state, l, today()) : []; };
 
 function itemRow(it, big = false, act = 'itog') {
-  const q = qtyText(it);
-  return el('li', { class: 'item-li' + (it.done ? ' done' : ''), 'data-id': it.id },
-    el('button', { class: 'item-row' + (big ? ' big' : ''), 'data-act': act, 'data-id': it.id, 'aria-pressed': String(!!it.done) },
-      el('span', { class: 'item-box', 'aria-hidden': 'true', text: it.done ? '✓' : '' }),
+  const q = qtyText(it), sel = act === 'isel', on = sel ? S.sel.includes(it.id) : !!it.done;
+  return el('li', { class: 'item-li' + (it.done ? ' done' : '') + (sel ? ' sel' + (on ? ' on' : '') : ''), 'data-id': it.id },
+    el('button', { class: 'item-row' + (big ? ' big' : ''), 'data-act': act, 'data-id': it.id, 'aria-pressed': String(on) },
+      el('span', { class: 'item-box', 'aria-hidden': 'true', text: on ? '✓' : '' }),
       el('span', { class: 'item-main' },
         el('span', { class: 'item-name', 'data-no-tr': '' }, q ? el('b', { class: 'item-qty', text: q + ' ' }) : null, itemName(it)),
         it.note ? el('small', { class: 'item-note', 'data-no-tr': '', text: it.note }) : null)),
-    big ? null : el('button', { class: 'icon sm', 'data-act': 'iedit', 'data-id': it.id, 'aria-label': `Ändra: ${it.name}`, text: '⋯' }));
+    big || sel ? null : el('button', { class: 'icon sm', 'data-act': 'iedit', 'data-id': it.id, 'aria-label': `Ändra: ${it.name}`, text: '⋯' }));
 }
 export function itemGroups(l, big = false, act = 'itog') {
   const st = storeOf(S.state, l);
@@ -69,6 +69,7 @@ export function viewList() {
       el('button', { class: 'btn-filled pill', 'data-act': 'hagain', 'data-id': l.id, text: 'Handla igen' }),
       el('button', { class: 'btn-tonal pill', 'data-act': 'lshare', text: 'Dela som text' }),
       el('button', { class: 'link danger', 'data-act': 'ldel', text: 'Ta bort' })));
+  if (S.sel) return el('section', { class: 'card layer list-view' }, head, selBar(l), itemGroups(l, false, 'isel'));
   const sug = suggest();
   return el('section', { class: 'card layer list-view' }, head,
     S.ledit ? listEdit(l) : null,
@@ -89,6 +90,19 @@ export function viewList() {
 }
 export const suggWhy = (s) => (s.kind === 'forgot' ? 'glömdes sist' : s.kind === 'usual' ? `${s.times} av ${s.of} senaste` : `var ${s.every}:e dag`);
 
+// Markeringsläget (som Budget buddy): tryck för att markera, sedan Flytta eller Ta bort för alla på en gång.
+function selBar(l) {
+  const n = S.sel.length, others = activeLists(S.state).filter((x) => x !== l);
+  return el('div', { class: 'sel-bar' },
+    el('div', { class: 'sel-top' }, el('b', { text: n ? `${n} markerade` : 'Tryck på varor för att markera dem' }),
+      el('button', { class: 'link', 'data-act': 'selall', text: n === l.items.length ? 'Avmarkera alla' : 'Markera alla' })),
+    el('div', { class: 'sel-actions' },
+      el('label', { class: 'field sel-move' }, el('span', { text: 'Flytta till' }), el('select', { 'data-act': 'selmove', disabled: !n }, el('option', { value: '', text: '–' }),
+        others.map((x) => el('option', { value: x.id, 'data-no-tr': '', text: x.name })), el('option', { value: '+', text: '+ Ny lista' }))),
+      el('button', { class: 'btn-tonal pill danger', 'data-act': 'seldel', disabled: !n, text: 'Ta bort' }),
+      el('button', { class: 'btn-filled pill', 'data-act': 'selclose', text: 'Klar' })));
+}
+
 function listEdit(l) {
   return el('div', { class: 'ledit' },
     el('label', { class: 'field' }, el('span', { text: 'Namn' }), el('input', { type: 'text', maxlength: NAME_CHARS, value: l.name, 'data-act': 'lname', autocomplete: 'off' })),
@@ -96,6 +110,7 @@ function listEdit(l) {
       el('select', { 'data-act': 'lstore' }, el('option', { value: '', text: 'Ingen' }),
         S.state.stores.map((s) => el('option', { value: s.id, selected: l.store === s.id, 'data-no-tr': '', text: `${s.icon} ${s.name}` })))),
     el('label', { class: 'field' }, el('span', { text: 'Datum' }), el('input', { type: 'date', value: l.date || '', 'data-act': 'ldate' })),
+    l.items.length > 1 ? el('div', { class: 'row-actions' }, el('button', { class: 'link', 'data-act': 'selopen', text: 'Markera flera varor' })) : null,
     l.items.some((x) => x.done) ? el('div', { class: 'row-actions' },
       el('button', { class: 'link', 'data-act': 'luncheck', text: 'Bocka ur alla' }),
       el('button', { class: 'link', 'data-act': 'lcleardone', text: `Ta bort avbockade (${l.items.filter((x) => x.done).length})` })) : null,
@@ -110,7 +125,7 @@ function viewItem(l) {
       el('h1', { class: 'add-title', 'data-no-tr': '', text: itemName(it) })),
     el('label', { class: 'field' }, el('span', { text: 'Namn' }), el('input', { type: 'text', maxlength: NAME_CHARS, value: it.name, 'data-act': 'iname', autocomplete: 'off' })),
     el('div', { class: 'qty-row' },
-      el('label', { class: 'field' }, el('span', { text: 'Antal' }), el('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', value: it.n ?? '', 'data-act': 'iqty', id: 'i-qty' })),
+      el('label', { class: 'field' }, el('span', { text: 'Antal' }), el('input', { type: 'text', inputmode: 'decimal', maxlength: 9, value: it.n != null ? String(it.n).replace('.', ',') : '', 'data-act': 'iqty', id: 'i-qty', autocomplete: 'off' })),
       el('label', { class: 'field' }, el('span', { text: 'Enhet' }), el('select', { 'data-act': 'iunit' }, UNITS.map((u) => el('option', { value: u, selected: (it.unit || 'st') === u, text: u }))))),
     el('label', { class: 'field' }, el('span', { text: 'Anteckning' }), el('input', { type: 'text', maxlength: NOTE_CHARS, value: it.note || '', placeholder: 'T.ex. blå, strl 32', 'data-act': 'inote', autocomplete: 'off' })),
     el('label', { class: 'field' }, el('span', { text: 'Kategori' }), el('select', { 'data-act': 'icat' }, CATS.map((c) => el('option', { value: c.id, selected: it.cat === c.id, text: `${c.icon} ${c.name}` })))),

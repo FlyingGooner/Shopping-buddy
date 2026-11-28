@@ -1,7 +1,7 @@
 // nav.js – ren logik för Bakåt (inget DOM, ingen lagring; testas i tools/tests/nav.node.mjs).
-// Lager, översta först: öppen <dialog> (dlg = dess id, sätts av app.js), fråga kategori (ask), ändra vara (item), Klar (finish), Importera text (imp), Ändra lista (ledit),
+// Lager, översta först: öppen <dialog> (dlg = dess id, sätts av app.js), fråga kategori (ask), ändra vara (item), Klar (finish), Importera text (imp), markeringsläget (sel = markerade id), Ändra lista (ledit),
 // öppen lista (open), + Ny lista (newList), butik i Inst. (storeEdit), Papperskorg (trash).
-const ORDER = ['dlg', 'ask', 'item', 'finish', 'imp', 'ledit', 'open', 'newList', 'storeEdit', 'trash'];
+const ORDER = ['dlg', 'ask', 'item', 'finish', 'imp', 'sel', 'ledit', 'open', 'newList', 'storeEdit', 'trash'];
 const on = (S, k) => !!S[k];
 export const topLayer = (S) => ORDER.find((k) => on(S, k)) || null;
 export const layerDepth = (S) => ORDER.filter((k) => on(S, k)).length;

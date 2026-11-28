@@ -248,6 +248,14 @@ app.addEventListener('click', (ev) => {
     case 'lopen': openList(id); return;
     case 'lclose': S.open = null; S.q = ''; S.ledit = false; break;
     case 'leditopen': S.ledit = !S.ledit; break;
+    case 'selopen': if (!l) return; S.sel = []; S.ledit = false; break;
+    case 'selclose': S.sel = null; break;
+    case 'isel': if (!S.sel) return; S.sel = S.sel.includes(id) ? S.sel.filter((x) => x !== id) : [...S.sel, id]; break;
+    case 'selall': if (!S.sel || !l) return; S.sel = S.sel.length === l.items.length ? [] : l.items.map((x) => x.id); break;
+    case 'seldel': {
+      if (!l || !S.sel?.length) return; const ids = new Set(S.sel);
+      withUndo(`${ids.size} varor togs bort`, () => { l.items = l.items.filter((x) => !ids.has(x.id)); touch(l); S.sel = null; }); return;
+    }
     case 'luncheck': if (!l) return; withUndo('Alla varor urbockade', () => { for (const x of l.items) delete x.done; touch(l); }); return;
     case 'lcleardone': {
       if (!l) return; const n = l.items.filter((x) => x.done).length; if (!n) return;
@@ -428,7 +436,7 @@ app.addEventListener('change', (ev) => {
     case 'lstore': { if (!l) return; if (S.state.stores.some((s) => s.id === t.value)) l.store = t.value; else delete l.store; touch(l); persist(); render(); return; }
     case 'ldate': { if (!l) return; if (validDate(t.value)) l.date = t.value; else delete l.date; touch(l); persist(); render(); return; }
     case 'iname': { if (!it) return; const v = cleanText(t.value, NAME_CHARS); if (v && v !== it.name) { it.name = v; delete it.ref; touch(il); persist(); } else if (!v) t.value = it.name; return; }
-    case 'iqty': { if (!it) return; const n = Number(String(t.value).replace(',', '.')); if (t.value === '' || !(n > 0)) { delete it.n; delete it.unit; } else it.n = Math.min(100000, Math.round(n * 1000) / 1000); touch(il); persist(); return; }
+    case 'iqty': { if (!it) return; const n = Number(String(t.value).replace(/\s/g, '').replace(',', '.')); if (t.value === '' || !(n > 0)) { delete it.n; delete it.unit; } else it.n = Math.min(100000, Math.round(n * 1000) / 1000); t.value = it.n ? String(it.n).replace('.', ',') : ''; touch(il); persist(); return; }
     case 'iunit': { if (!it || !UNITS.includes(t.value)) return; if (t.value === 'st') delete it.unit; else { it.unit = t.value; it.n ||= 1; } touch(il); persist(); render(); return; }
     case 'inote': { if (!it) return; const v = cleanText(t.value, NOTE_CHARS); if (v) it.note = v; else delete it.note; touch(il); persist(); return; }
     case 'icat': { if (!it || !CAT_IDS.includes(t.value)) return; it.cat = t.value; rememberOwn(S.state, it.name, t.value); touch(il); persist(); return; }
@@ -439,6 +447,15 @@ app.addEventListener('change', (ev) => {
       if (!to) { t.value = ''; return; }
       moveItems(il, to, [it]); touch(il); touch(to); S.item = null; persist(); render();
       snackbar(`${itemName(it)} flyttad till ${to.name}`, 'Ångra', () => { S.state = JSON.parse(before); persist(); render(); }); return;
+    }
+    case 'selmove': {
+      if (!l || !S.sel?.length || !t.value) return;
+      const before = JSON.stringify(S.state), ids = new Set(S.sel);
+      const to = t.value === '+' ? newList(S.state, { name: 'Inköpslista', store: l.store }, today()) : activeLists(S.state).find((x) => x.id === t.value);
+      if (!to) { t.value = ''; snackbar(`Högst ${LIM.active} aktiva listor`, null, null, 3000); return; }
+      const n = moveItems(l, to, l.items.filter((x) => ids.has(x.id)));
+      touch(l); touch(to); S.sel = null; persist(); render();
+      snackbar(`${n} varor flyttade till ${to.name}`, 'Ångra', () => { S.state = JSON.parse(before); persist(); render(); }); return;
     }
     case 'sname': case 'stype': case 'sicon': {
       const s = S.state.stores.find((x) => x.id === S.storeEdit); if (!s) return;
@@ -470,7 +487,7 @@ app.addEventListener('change', (ev) => {
   let t0 = null, timer = 0;
   app.addEventListener('touchstart', (e) => {
     const li = e.target.closest('.list-view .item-li'); clearTimeout(timer); longFired = false;
-    if (!li || e.touches.length !== 1) { t0 = null; return; }
+    if (!li || S.sel || e.touches.length !== 1) { t0 = null; return; }
     const p = e.touches[0]; t0 = { x: p.clientX, y: p.clientY, li };
     timer = setTimeout(() => { if (t0) { longFired = true; S.item = li.dataset.id; t0 = null; render(); scrollTo(0, 0); } }, CONFIG.longPressMs);
   }, { passive: true });

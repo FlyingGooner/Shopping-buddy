@@ -1,20 +1,31 @@
 // Vy: en lista (lager ovanpå Listor/Historik). Lägg till med sökning och förslag, varor per kategori i butikens ordning,
 // avbockat längst ner. Underlager: Ändra lista, ändra vara, fråga kategori, Klar, Importera text.
-import { storeOf, groups, search, suggestions, qtyText, catById, CATS, UNITS, TYPES, activeLists, left, listIcon, NAME_CHARS, NOTE_CHARS } from '../store.js';
+import { norm, parseEntry, storeOf, groups, search, suggestions, qtyText, catById, CATS, UNITS, TYPES, activeLists, left, listIcon, NAME_CHARS, NOTE_CHARS } from '../store.js';
 import { S, el, cur, today, dayDate, shortDate, itemName, isEn } from '../ui.js';
 
 const typeOf = (l) => storeOf(S.state, l)?.type || 'food';
 export const visibleCats = () => CATS.filter((c) => !S.state.hidden.includes(c.id));
 // Sökträffar under fältet (ritas om vid varje tangent utan att hela vyn ritas om).
+const QTY_RE = /^\s*\d+(?:[.,]\d+)?\s*(?:st|g|kg|l|dl|förp)?\s+/i;
 export function addResults() {
   const l = cur(); if (!l || !S.q.trim()) return [];
-  return search(S.state, S.q.replace(/^\s*\d+(?:[.,]\d+)?\s*(?:st|g|kg|l|dl|förp)?\s+/i, ''), typeOf(l), 8).map((h, i) =>
-    el('li', {}, el('button', { class: 'res-row', 'data-act': 'ares', 'data-i': i },
+  const inList = new Map(l.items.filter((x) => !x.done).map((x) => [norm(x.name), x]));
+  const hits = results(), typed = parseEntry(S.q).name;
+  const rows = hits.map((h, i) => {
+    const there = inList.get(norm(h.name));
+    return el('li', {}, el('button', { class: 'res-row', 'data-act': 'ares', 'data-i': i },
       el('span', { class: 'res-icon', 'aria-hidden': 'true', text: catById(h.cat).icon }),
       el('span', { class: 'res-name', 'data-no-tr': '', text: isEn() && h.en ? h.en : h.name }),
-      el('small', { class: 'res-cat', text: catById(h.cat).name + (h.own ? ' · egen' : '') }))));
+      el('small', { class: 'res-cat', text: catById(h.cat).name + (h.own ? ' · egen' : '') + (there ? ` · i listan${there.n ? ' (' + qtyText(there) + ')' : ''}` : '') })));
+  });
+  // Som Fitness buddys snabbval: det man skrev går alltid att lägga till som det är, även utan träff.
+  if (typed && !hits.some((h) => norm(h.name) === norm(typed) || norm(h.en) === norm(typed)))
+    rows.push(el('li', {}, el('button', { class: 'res-row res-typed', 'data-act': 'aadd' },
+      el('span', { class: 'res-icon', 'aria-hidden': 'true', text: '+' }),
+      el('span', { class: 'res-name' }, el('span', { text: 'Lägg till' }), el('span', { 'data-no-tr': '', text: ` ”${typed}”` })))));
+  return rows;
 }
-export const results = () => { const l = cur(); return l ? search(S.state, S.q.replace(/^\s*\d+(?:[.,]\d+)?\s*(?:st|g|kg|l|dl|förp)?\s+/i, ''), typeOf(l), 8) : []; };
+export const results = () => { const l = cur(); return l ? search(S.state, S.q.replace(QTY_RE, ''), typeOf(l), 8) : []; };
 export const suggest = () => { const l = cur(); return l ? suggestions(S.state, l, today()) : []; };
 
 function itemRow(it, big = false, act = 'itog') {

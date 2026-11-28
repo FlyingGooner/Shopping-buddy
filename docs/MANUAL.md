@@ -17,7 +17,7 @@ Hjälp i appen (Inställningar → Hjälp och manual) byggs från den här filen
 - Tryck på ⋯ (eller håll inne på varan) för att ändra namn, antal, enhet, anteckning eller kategori, flytta varan till en annan lista eller ta bort den. Svep åt vänster på en vara för att ta bort den.
 - Lägger du till något som redan står på listan ökas antalet i stället.
 - En vara som inte finns i katalogen frågar efter kategori en gång (med en gissning förvald). Appen kommer sedan ihåg den under Egna varor.
-- I en klädbutik visas kläder och skor först i sökningen, i en matbutik livsmedel.
+- I en klädbutik visas kläder och skor först i sökningen, i en matbutik livsmedel. Det du brukar köpa kommer före annat som stämmer lika bra. En vara som redan står i listan märks med ”i listan”, och sist finns alltid Lägg till ”det du skrev”.
 
 ## Förslag
 - Under sökfältet står förslag som chips. Tryck på ett för att lägga till det – inget läggs till automatiskt.

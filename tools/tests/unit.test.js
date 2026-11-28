@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { defaults, validate, parseEntry, qtyText, search, lookup, guessCat, rememberOwn, addItem, newList, newStore, groups, storeOrder, moveCat, dateGroups,
   shopList, finishList, moveItems, copyList, trashList, restoreList, purgeTrash, saveTemplate, applyTemplate, usualItems, paceItems, forgottenItems, suggestions,
-  listText, parseLines, importLines, exportText, importText, nextSaturday, catalogue, CAT_IDS, LIM, VERSION } from '../../store.js';
+  listText, parseLines, boughtCount, importLines, exportText, importText, nextSaturday, catalogue, CAT_IDS, LIM, VERSION } from '../../store.js';
 
 globalThis.self = globalThis;
 vm.runInThisContext(readFileSync(new URL('../../data/items.js', import.meta.url), 'utf8'));
@@ -200,4 +200,12 @@ T.test('export → import ger samma data; trasig text ändrar inget', () => {
   T.ok(importText('{trasig').error && importText('{"app":"annan","format":1,"data":{}}').error && importText('').error);
   const bad = JSON.parse(exportText(s, T0)); bad.data.lists.push({ id: 'x', name: '' }, 5);
   T.eq(importText(JSON.stringify(bad)).skipped, 2);
+});
+
+T.test('Runda 2: sökning – lika bra träffar sorteras efter hur ofta varan köpts', () => {
+  const s = defaults();
+  const a = search(s, 'ost', 'food', 8).map((h) => h.name);
+  const pick = a.find((n, i) => i > 0 && search(s, 'ost', 'food', 8)[i].s === search(s, 'ost', 'food', 8)[0].s);
+  if (pick) { doneList(s, '', '2026-11-01', [pick]); doneList(s, '', '2026-11-02', [pick]); T.eq(search(s, 'ost', 'food', 8)[0].name, pick); }
+  T.eq(boughtCount(s).get(pick ? pick.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : 'x') || 0, pick ? 2 : 0);
 });

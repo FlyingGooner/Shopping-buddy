@@ -226,7 +226,17 @@ export function search(state, query, type = 'food', max = 8) {
     if (s < 9) hits.push({ name: it.sv, en: it.en, cat: it.cat, ref: it.id, s });
   }
   const rank = (h) => h.s * 100 + (pref.includes(h.cat) ? 0 : 50) + (h.own ? 0 : 1);
-  return hits.sort((a, b) => rank(a) - rank(b) || a.name.length - b.name.length || a.name.localeCompare(b.name, 'sv')).slice(0, max);
+  const freq = boughtCount(state);   // lika bra träffar: det man brukar köpa först (som Fitness buddys Senaste)
+  for (const h of hits) h.times = freq.get(norm(h.name)) || 0;
+  return hits.sort((a, b) => rank(a) - rank(b) || b.times - a.times || a.name.length - b.name.length || a.name.localeCompare(b.name, 'sv')).slice(0, max);
+}
+// Hur många av de senaste 60 klara listorna som har varan (norm(namn) → antal).
+export function boughtCount(state, last = 60) {
+  const m = new Map();
+  for (const l of state.lists.filter((x) => x.x).sort((a, b) => (a.x < b.x ? 1 : -1)).slice(0, last)) {
+    for (const n of new Set(l.items.map((x) => norm(x.name)))) m.set(n, (m.get(n) || 0) + 1);
+  }
+  return m;
 }
 // Exakt namn i egna varor eller katalogen (sv eller en) → { name, cat, ref? }; annars null.
 export function lookup(state, name) {

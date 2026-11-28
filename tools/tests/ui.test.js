@@ -11,6 +11,7 @@ const itemNames = () => qa('.list-view .cat-group:not(.done-group) .item-name').
 const listByName = (n, done = false) => stored().lists.find((l) => l.name === n && !!l.x === done);
 const back = async () => { history.back(); await T.wait(250); };
 let clip = '';
+const S_clear = () => { const i = q('#add-q'); if (i) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); } };
 Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
 Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { clip = t; } }, configurable: true });
 
@@ -184,6 +185,16 @@ T.test('Runda 1: Bocka ur alla och Ta bort avbockade (Ångra)', async () => {
   await act('lcleardone'); T.eq(listByName('Coop').items.length, n - d);
   q('#snack-action').click(); await T.wait(); T.eq(listByName('Coop').items.length, n);
   await act('lclose');
+});
+T.test('Runda 2: sökträffen visar vad som redan finns i listan, och det skrivna går att lägga till', async () => {
+  await act('lopen', listByName('Coop').id);
+  const i = q('#add-q'); i.value = 'ägg'; i.dispatchEvent(new Event('input', { bubbles: true })); await T.wait();
+  T.ok(qa('#add-res .res-cat').some((x) => x.textContent.includes('i listan')), JSON.stringify(listByName('Coop').items.map((x) => [x.name, x.done])));
+  i.value = 'pepparrotskräm'; i.dispatchEvent(new Event('input', { bubbles: true })); await T.wait();
+  const row = q('#add-res .res-typed'); T.ok(row && row.textContent.toLowerCase().includes('pepparrotskräm'), qa('#add-res li').map((x) => x.textContent).join('|'));
+  row.click(); await T.wait();
+  T.ok(q('[data-act="askcat"]'), 'okänd vara → frågar kategori'); await act('askclose');
+  i.value = ''; S_clear(); await act('lclose');
 });
 T.test('export → import ger samma data; ogiltig data hoppas över', async () => {
   await tab('settings'); const data = stored();

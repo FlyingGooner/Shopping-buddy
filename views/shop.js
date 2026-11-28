@@ -16,7 +16,7 @@ export function viewShop() {
       el('div', { class: 'shop-head' },
         el('span', { class: 'list-icon tile big', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
         el('div', { class: 'head-main' }, el('h1', { class: 'view-title', 'data-no-tr': '', text: l.name }),
-          el('small', { class: 'muted' }, n ? el('span', { class: 'left-n', text: `${k} av ${n} kvar` }) : 'Tom lista', st && st.name !== l.name ? el('span', { 'data-no-tr': '', text: ' · ' + st.name }) : null))),
+          el('small', { class: 'muted' }, n ? el('span', { class: 'left-n', 'aria-live': 'polite', text: `${k} av ${n} kvar` }) : 'Tom lista', st && st.name !== l.name ? el('span', { 'data-no-tr': '', text: ' · ' + st.name }) : null))),
       n ? el('progress', { class: 'shop-progress', max: n, value: n - k, 'aria-label': 'Avbockat' }) : null),
     all.length > 1 ? el('div', { class: 'chips shop-pick' }, all.map((x) => el('button', { class: 'chip' + (x === l ? ' on' : ''), 'data-act': 'shoppick', 'data-id': x.id, 'aria-pressed': String(x === l), 'data-no-tr': '', text: x.name }))) : null,
     // Klar-läget: allt avbockat – en tydlig avslutning i stället för en lång lista med överstrukna varor.

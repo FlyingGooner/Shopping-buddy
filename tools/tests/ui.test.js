@@ -329,3 +329,13 @@ T.test('Förbättring 8: QR-kod av listan i en dialog (lager), Bakåt stänger',
   await act('lshare'); T.ok(clip.startsWith('🛒 QR') && clip.includes('☐ Plåster'), clip);
   await act('leditopen'); await act('ldel');
 });
+T.test('Förbättring 9: fokus står kvar på varan efter avbockning, alla knappar har namn', async () => {
+  await tab('lists'); await act('nlopen'); q('#nl-name').value = 'Fokus'; await act('nlcreate');
+  await type('mjölk'); await type('bröd');
+  const b = q('#items [data-act="itog"]'), id = b.dataset.id; b.focus(); b.click();
+  await T.until(() => q('.done-group'), 'flyttad');
+  T.eq(document.activeElement?.dataset?.id, id, 'fokus kvar');
+  const noName = qa('button').filter((x) => x.offsetParent && !(x.textContent.trim() || x.getAttribute('aria-label')));
+  T.eq(noName.length, 0, 'knappar utan namn');
+  await act('leditopen'); await act('ldel');
+});

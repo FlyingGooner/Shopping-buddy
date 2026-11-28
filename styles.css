@@ -1002,3 +1002,11 @@ main:has(.new-fab) { padding-bottom: 150px; }
 .qr { width: min(78vw, 320px); height: auto; border-radius: var(--r-md); }
 .qr-bg { fill: #ffffff; } .qr-fg { fill: #000000; }
 .imp-paste { margin: 4px 0 10px; }
+/* Runda 9: tydligare fokus och kontrast */
+.item-row:focus-visible, .list-row:focus-visible, .res-row:focus-visible, .chip:focus-visible, .swatch:focus-visible, .icon-opt:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; border-radius: var(--r-md); }
+.list-row:focus-visible { border-radius: var(--r-lg); }
+.sugg-why > summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: var(--r-sm); }
+.stats-sum:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: var(--r-md); }
+.item-li.done .item-name, .card.shop .done-group .item-li { color: var(--on-surface-variant); }
+.card.shop .done-group .item-li { opacity: .7; }
+@media (forced-colors: active) { .item-box, .swatch, .icon-opt { border: 2px solid CanvasText; } .list-prog, .shop-progress, .bar-p { border: 1px solid CanvasText; } }

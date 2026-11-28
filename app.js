@@ -218,7 +218,9 @@ let tickTimer = 0;
 function refreshItems() {
   const box = document.getElementById('items'), l = box && S.state.lists.find((x) => x.id === box.dataset.list);
   if (!l || (view === 'shop' && (!left(l) || document.querySelector('.shop-done')))) { render(); return; }
+  const fid = document.activeElement?.closest?.('#items [data-id]')?.dataset.id, fact = document.activeElement?.dataset?.act;
   box.replaceChildren(...[itemGroups(l, box.dataset.big === '1', box.dataset.act)].flat(Infinity).filter(Boolean));
+  if (fid) box.querySelector(`[data-act="${fact}"][data-id="${fid}"]`)?.focus({ preventScroll: true });   // tangentbord/skärmläsare tappar inte platsen
   for (const e of document.querySelectorAll('.left-n')) e.textContent = self.I18N.tr(`${left(l)} av ${l.items.length} kvar`);
   for (const e of document.querySelectorAll('progress.shop-progress')) e.value = l.items.length - left(l);
   updateBadge();

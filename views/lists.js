@@ -15,6 +15,7 @@ export function listRow(l, act = 'lopen') {
         el('small', { class: 'list-info' }, n ? (k ? `${k} av ${n} kvar` : 'Allt avbockat') : 'Tom lista',
           names ? el('span', { class: 'list-names', 'data-no-tr': '', text: ' · ' + names }) : null),
         n ? el('progress', { class: 'list-prog', max: n, value: n - k, 'aria-hidden': 'true' }) : null)));
+  // Skärmläsare: kortet läses som en knapp med namn, butik, datum och hur mycket som är kvar (texterna ovan).
 }
 
 // Snabbstarter i tomläget: namn + butikstyp (en butik av den typen väljs om den finns).

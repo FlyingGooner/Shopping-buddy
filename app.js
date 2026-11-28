@@ -216,7 +216,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tickTimer = 0;
 function refreshItems() {
   const box = document.getElementById('items'), l = box && S.state.lists.find((x) => x.id === box.dataset.list);
-  if (!l || (view === 'shop' && !left(l))) { render(); return; }
+  if (!l || (view === 'shop' && (!left(l) || document.querySelector('.shop-done')))) { render(); return; }
   box.replaceChildren(...[itemGroups(l, box.dataset.big === '1', box.dataset.act)].flat(Infinity).filter(Boolean));
   for (const e of document.querySelectorAll('.left-n')) e.textContent = self.I18N.tr(`${left(l)} av ${l.items.length} kvar`);
   for (const e of document.querySelectorAll('progress.shop-progress')) e.value = l.items.length - left(l);
@@ -379,6 +379,7 @@ app.addEventListener('click', (ev) => {
       snackbar(`Ny lista: ${nl.name}`, null, null, 2500); return;
     }
     case 'hmore': S.hlimit = (S.hlimit || 100) + 100; document.getElementById('hist-list')?.replaceChildren(...[historyList()].flat().filter(Boolean)); return;
+    case 'shopundo': S.shopShow = S.shopShow === id ? null : id; break;
     case 'shoppick': S.shopId = id; S.state.last = id; persist(); break;
     case 'shopdone': { const sl = S.state.lists.find((x) => x.id === id); if (!sl) return; withUndo(`${listName(sl)} klar – finns i Historik`, () => { finishList(S.state, sl, today()); S.shopId = null; }); return; }
     // Inställningar: butiker

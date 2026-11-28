@@ -157,6 +157,16 @@ T.test('Handla: dagens lista med stor text, bara bocka av', async () => {
   const id = listByName('Coop').items.find((x) => x.name === 'Mjölk').id;
   await act('stog', id);
   T.eq(listByName('Coop').items.find((x) => x.id === id).done, 1);
+  T.ok(q('.shop-top progress.shop-progress'), 'framsteg överst');
+  const Lid = listByName('Coop').id, all = stored().lists.find((x) => x.id === Lid).items.filter((x) => !x.done);
+  T.ok(!q('.shop-done'), 'inte klar än');
+  for (const it of all) { q(`[data-act="stog"][data-id="${it.id}"]`).click(); }
+  await T.until(() => q('.shop-done'), 'Klar-läget');
+  T.ok(!q('.card.shop') && q('.done-title').textContent === 'Klar!', 'varorna dolda');
+  await act('shopundo', Lid); T.ok(q('.card.shop'), 'Visa varorna');
+  await act('stog', all[0].id); await T.until(() => !q('.shop-done'), 'urbockad → inte klar');
+  for (const it of all.slice(1)) await act('stog', it.id);
+  await T.until(() => stored().lists.find((x) => x.id === Lid).items.filter((x) => x.done).length === 1, 'tillbaka');
 });
 T.test('Klar: ej avbockat flyttas till en ny lista, listan till Historik', async () => {
   await tab('lists');

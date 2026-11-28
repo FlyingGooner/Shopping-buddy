@@ -859,10 +859,12 @@ a.link { display: inline-flex; align-items: center; text-decoration: none; }
 .tab { position: relative; }
 
 /* Markeringsläget (Runda 3) */
-.sel-bar { position: sticky; top: 0; z-index: 2; background: var(--card); padding: 8px 0 10px; margin-bottom: 8px; border-bottom: 1px solid var(--outline-variant); }
-.sel-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; }
-.sel-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
-.sel-move { flex: 1 1 10rem; margin: 0; }
+.mark-bar { position: sticky; top: 0; z-index: 2; background: var(--card); padding: 8px 0 10px; margin-bottom: 8px; border-bottom: 1px solid var(--outline-variant); }
+.mark-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; }
+.mark-top b { min-width: 0; overflow-wrap: anywhere; }
+.mark-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.mark-actions .pill { min-height: 44px; }
+.mark-move { flex: 1 1 100%; margin: 0 !important; }
 .item-li.sel .item-box { border-radius: 50%; }
 .item-li.sel.on .item-box { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .item-li.sel.done .item-name { text-decoration: none; }
@@ -871,3 +873,7 @@ a.link { display: inline-flex; align-items: center; text-decoration: none; }
 .shop-progress::-webkit-progress-bar { background: var(--surface-container-high); }
 .shop-progress::-webkit-progress-value { background: var(--primary); border-radius: 3px; }
 .shop-progress::-moz-progress-bar { background: var(--primary); }
+/* Tillgänglighet (Runda 5): tryckytor minst 44 px */
+.icon.sm { width: 44px; height: 44px; }
+.link, .pill { min-height: 44px; }
+.chip { min-height: 40px; }

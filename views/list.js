@@ -36,7 +36,7 @@ function itemRow(it, big = false, act = 'itog') {
       el('span', { class: 'item-main' },
         el('span', { class: 'item-name', 'data-no-tr': '' }, q ? el('b', { class: 'item-qty', text: q + ' ' }) : null, itemName(it)),
         it.note ? el('small', { class: 'item-note', 'data-no-tr': '', text: it.note }) : null)),
-    big || sel ? null : el('button', { class: 'icon sm', 'data-act': 'iedit', 'data-id': it.id, 'aria-label': `Ändra: ${it.name}`, text: '⋯' }));
+    big || sel ? null : el('button', { class: 'icon sm', 'data-act': 'iedit', 'data-id': it.id, 'aria-label': `Ändra: ${itemName(it)}`, text: '⋯' }));
 }
 export function itemGroups(l, big = false, act = 'itog') {
   const st = storeOf(S.state, l);
@@ -93,11 +93,11 @@ export const suggWhy = (s) => (s.kind === 'forgot' ? 'glömdes sist' : s.kind ==
 // Markeringsläget (som Budget buddy): tryck för att markera, sedan Flytta eller Ta bort för alla på en gång.
 function selBar(l) {
   const n = S.sel.length, others = activeLists(S.state).filter((x) => x !== l);
-  return el('div', { class: 'sel-bar' },
-    el('div', { class: 'sel-top' }, el('b', { text: n ? `${n} markerade` : 'Tryck på varor för att markera dem' }),
+  return el('div', { class: 'mark-bar' },
+    el('div', { class: 'mark-top' }, el('b', { text: n ? `${n} markerade` : 'Tryck på varor för att markera dem' }),
       el('button', { class: 'link', 'data-act': 'selall', text: n === l.items.length ? 'Avmarkera alla' : 'Markera alla' })),
-    el('div', { class: 'sel-actions' },
-      el('label', { class: 'field sel-move' }, el('span', { text: 'Flytta till' }), el('select', { 'data-act': 'selmove', disabled: !n }, el('option', { value: '', text: '–' }),
+    el('div', { class: 'mark-actions' },
+      el('label', { class: 'field mark-move' }, el('span', { text: 'Flytta till' }), el('select', { 'data-act': 'selmove', disabled: !n }, el('option', { value: '', text: '–' }),
         others.map((x) => el('option', { value: x.id, 'data-no-tr': '', text: x.name })), el('option', { value: '+', text: '+ Ny lista' }))),
       el('button', { class: 'btn-tonal pill danger', 'data-act': 'seldel', disabled: !n, text: 'Ta bort' }),
       el('button', { class: 'btn-filled pill', 'data-act': 'selclose', text: 'Klar' })));

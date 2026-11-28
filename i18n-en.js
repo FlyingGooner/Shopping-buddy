@@ -38,6 +38,7 @@ I18N.add({
   'Grön': 'Green', 'Blå': 'Blue', 'Röd': 'Red', 'Gul': 'Yellow', 'Lila': 'Purple', 'Turkos': 'Teal', 'Rosa': 'Pink', 'Brun': 'Brown',
   'Dra i ⠿ eller använd pilarna för att ordna kategorierna i den ordning du går genom butiken.': 'Drag ⠿ or use the arrows to put the categories in the order you walk through the store.',
   'Klar!': 'Done!', 'Varan är avbockad.': 'The item is ticked off.', 'Flytta listan till Historik': 'Move the list to History', 'Dölj varorna': 'Hide the items', 'Visa varorna': 'Show the items',
+  'Markera': 'Select', 'Tryck på listor för att markera dem': 'Tap lists to select them', 'Till Historik': 'To History',
   'Varför?': 'Why?', 'ej avbockad sist': 'not ticked last time', 
   'Frukost': 'Breakfast', 
   'Förslagen bygger på dina klara listor: varor som inte bockades av förra gången, som fanns på de flesta av butikens senaste listor, eller som du brukar köpa med jämna mellanrum och snart behöver igen.': 'Suggestions are based on your finished lists: items not ticked off last time, items on most of the store’s recent lists, or items you buy at regular intervals and will soon need again.',
@@ -92,6 +93,8 @@ I18N.add({
   'Tryck på Dela ⬆️ längst ner i Safari.': 'Tap Share ⬆️ at the bottom of Safari.', 'Välj Lägg till på hemskärmen.': 'Choose Add to Home Screen.', 'Tryck Lägg till. Öppna sedan appen från hemskärmen.': 'Tap Add. Then open the app from the home screen.',
   'Öppnas snabbare och fungerar utan nät': 'Opens faster and works offline', 'Installera som app': 'Install as an app', '📲 Installera som app': '📲 Install as an app',
 }, [
+  [/^(\d+) listor flyttade till papperskorgen$/, '$1 lists moved to the trash'], [/^1 lista flyttad till papperskorgen$/, '1 list moved to the trash'],
+  [/^(\d+) listor flyttade till Historik$/, '$1 lists moved to History'], [/^1 lista flyttad till Historik$/, '1 list moved to History'],
   [/^Ändra: (.+)$/, (g) => 'Edit: ' + g[1]],
   [/^Ta bort: (.+)$/, (g) => 'Remove: ' + g[1]],
   [/^(\d+) av (\d+) kvar$/, '$1 of $2 left'],

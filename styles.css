@@ -1017,3 +1017,10 @@ main:has(.new-fab) { padding-bottom: 150px; }
 @media (prefers-reduced-motion: reduce) { .list-row:active, .item-row:active, .chip:active, .icon-opt:active, .swatch:active { transform: none; } }
 
 .hist-actions { display: flex; justify-content: flex-end; gap: 4px; padding: 0 6px 4px; }
+
+/* Markera listor (2026-11-28) */
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.title-row .view-title { margin: 6px 0 10px; }
+.list-li.marked .list-row { background: var(--primary-container); color: var(--on-primary-container); }
+.list-li .sel-box { margin-top: 2px; }
+.list-li.marked .sel-box { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }

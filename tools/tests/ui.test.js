@@ -338,3 +338,23 @@ T.test('Förbättring 10: startskyddet finns och appen har startat', () => {
   T.ok(q('#version').textContent.length > 0, 'app.js startade');
   T.ok(!q('main').textContent.includes('Appen kunde inte starta'));
 });
+
+T.test('Listor: markera listor – Ta bort med Ångra, Till Historik, Bakåt lämnar läget (2026-11-28)', async () => {
+  await tab('lists');
+  const open = () => stored().lists.filter((l) => !l.x);
+  while (open().length < 2) { await act('nlopen'); await act('nlcreate'); await act('lclose'); }
+  const n = open().length;
+  await act('lselopen');
+  T.ok(q('.lists-mark') && !q('.new-fab'), 'markeringsläge');
+  const [a, b] = open().map((l) => l.id);
+  await act('lmark', a); T.ok(q(`.list-li.marked [data-id="${a}"]`), 'markerad');
+  await act('lseldel');
+  T.eq(open().length, n - 1); T.ok(stored().trash.some((l) => l.id === a), 'i papperskorgen');
+  q('#snack-action').click(); await T.wait();
+  T.eq(open().length, n, 'Ångra');
+  await act('lselopen'); await act('lmark', b); await act('lseldone');
+  T.ok(stored().lists.find((l) => l.id === b).x, 'till Historik');
+  q('#snack-action').click(); await T.wait();
+  await act('lselopen'); history.back(); await T.wait(150);
+  T.ok(!q('.lists-mark') && q('.new-fab'), 'Bakåt lämnar läget');
+});

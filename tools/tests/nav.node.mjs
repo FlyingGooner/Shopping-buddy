@@ -29,3 +29,8 @@ test('bakåt: en öppen ruta (dialog) ligger överst och stängs först', () => 
   assert.equal(topLayer(S), 'dlg'); assert.equal(layerDepth(S), 3);
   closeTop(S); assert.equal(S.dlg, null); assert.equal(topLayer(S), 'ledit');
 });
+test('bakåt: markeringsläget i Listor är ett eget steg (2026-11-28)', () => {
+  const S = { lsel: ['l1'] };
+  assert.equal(topLayer(S), 'lsel'); assert.equal(layerDepth(S), 1);
+  closeTop(S); assert.equal(S.lsel, null); assert.equal(layerDepth(S), 0);
+});

@@ -3,11 +3,11 @@ import { dateGroups, storeOf, left, listIcon, TYPES, TYPE_IDS, addDays, nextSatu
 import { S, el, today, dayDate, itemName, storeClass } from '../ui.js';
 
 export function listRow(l, act = 'lopen') {
-  const st = storeOf(S.state, l), n = l.items.length, k = left(l);
+  const st = storeOf(S.state, l), n = l.items.length, k = left(l), mk = act === 'lmark', on = mk && S.lsel.includes(l.id);
   const names = l.items.filter((x) => !x.done).slice(0, 4).map(itemName).join(', ');
-  return el('li', { class: 'list-li ' + storeClass(st) + (n && !k ? ' all-done' : '') },
-    el('button', { class: 'list-row', 'data-act': act, 'data-id': l.id },
-      el('span', { class: 'list-icon tile', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
+  return el('li', { class: 'list-li ' + storeClass(st) + (n && !k ? ' all-done' : '') + (on ? ' marked' : '') },
+    el('button', { class: 'list-row', 'data-act': act, 'data-id': l.id, ...(mk ? { role: 'checkbox', 'aria-checked': String(on) } : {}) },
+      mk ? el('span', { class: 'sel-box', 'aria-hidden': 'true', text: on ? '✓' : '' }) : el('span', { class: 'list-icon tile', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
       el('span', { class: 'list-main' },
         el('span', { class: 'list-top' }, el('span', { class: 'list-name', 'data-no-tr': '', text: l.name }),
           l.date ? el('span', { class: 'list-date' + (l.date < today() ? ' late' : ''), text: dayDate(l.date) }) : null),
@@ -35,8 +35,23 @@ export function viewLists() {
         el('div', { class: 'chips' }, S.state.tpls.slice(0, 6).map((t) => el('button', { class: 'chip', 'data-act': 'nltpl', 'data-id': t.id, 'data-no-tr': '', text: t.name })))] : null,
       el('button', { class: 'primary empty-new', 'data-act': 'nlopen', text: '+ Ny lista' })),
   ];
+  // Markera listor (2026-11-28): Markera i rubrikraden → tryck på listor → Ta bort (papperskorgen, Ångra) eller Klar (till Historik).
+  if (S.lsel) {
+    const all = g.flatMap((x) => x.lists), n = S.lsel.length;
+    return [
+      el('div', { class: 'mark-bar lists-mark' },
+        el('div', { class: 'mark-top' }, el('b', { text: n ? `${n} markerade` : 'Tryck på listor för att markera dem' }),
+          el('button', { class: 'link', 'data-act': 'lselall', text: n === all.length ? 'Avmarkera alla' : 'Markera alla' })),
+        el('div', { class: 'mark-actions' },
+          el('button', { class: 'btn-tonal pill', 'data-act': 'lseldone', disabled: !n, text: 'Till Historik' }),
+          el('button', { class: 'btn-tonal pill danger', 'data-act': 'lseldel', disabled: !n, text: 'Ta bort' }),
+          el('button', { class: 'btn-filled pill', 'data-act': 'lselclose', text: 'Klar' }))),
+      g.map((x) => el('section', { class: 'group' }, el('h2', { text: x.name }), el('ul', { class: 'lists' }, x.lists.map((l) => listRow(l, 'lmark'))))),
+    ];
+  }
   return [
-    el('h1', { class: 'view-title', text: 'Listor' }),
+    el('div', { class: 'title-row' }, el('h1', { class: 'view-title', text: 'Listor' }),
+      el('button', { class: 'link', 'data-act': 'lselopen', text: 'Markera' })),
     g.map((x) => el('section', { class: 'group' }, el('h2', { text: x.name }), el('ul', { class: 'lists' }, x.lists.map((l) => listRow(l))))),
     el('button', { class: 'primary new-fab', 'data-act': 'nlopen', text: '+ Ny lista' }),
   ];

@@ -286,6 +286,18 @@ app.addEventListener('click', async (ev) => {
       S.newList = null; S.open = nl.id; S.state.last = nl.id; persist(); render(); scrollTo(0, 0); focusAdd(); return;
     }
     case 'lopen': openList(id); return;
+    // Markera listor i Listor (2026-11-28)
+    case 'lselopen': S.lsel = []; break;
+    case 'lselclose': S.lsel = null; break;
+    case 'lmark': if (!S.lsel) return; S.lsel = S.lsel.includes(id) ? S.lsel.filter((x) => x !== id) : [...S.lsel, id]; break;
+    case 'lselall': { if (!S.lsel) return; const all = activeLists(S.state).map((x) => x.id); S.lsel = S.lsel.length === all.length ? [] : all; break; }
+    case 'lseldel': case 'lseldone': {
+      if (!S.lsel?.length) return;
+      const ls = S.state.lists.filter((x) => S.lsel.includes(x.id) && !x.x), n = ls.length, del = act === 'lseldel';
+      withUndo(del ? (n === 1 ? '1 lista flyttad till papperskorgen' : `${n} listor flyttade till papperskorgen`) : (n === 1 ? '1 lista flyttad till Historik' : `${n} listor flyttade till Historik`),
+        () => { for (const x of ls) { if (del) trashList(S.state, x, today()); else finishList(S.state, x, today()); } S.lsel = null; });
+      return;
+    }
     case 'lclose': S.open = null; S.q = ''; S.ledit = false; break;
     case 'leditopen': S.ledit = !S.ledit; break;
     case 'selopen': if (!l) return; S.sel = []; S.ledit = false; break;

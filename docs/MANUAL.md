@@ -10,6 +10,7 @@ Hjälp i appen (Inställningar → Hjälp och manual) byggs från den här filen
 ## Listor
 - Fliken Listor visar aktiva listor grupperade efter datum: Idag, Imorgon, Den här veckan, Senare och Utan datum. Listor med passerat datum står under Idag med rött datum.
 - Varje kort visar butikens ikon i butikens färg, namn, butik, datum, hur många varor som är kvar och en stapel för hur mycket som är avbockat.
+- **Markera** (uppe till höger i Listor): tryck på listor för att markera dem, sedan **Ta bort** (till papperskorgen, med Ångra) eller **Till Historik**. Bakåt eller Klar lämnar läget.
 - + Ny lista finns nere till höger. Har du inga listor kan du börja med en snabbstart (Veckohandling, Apotek, Kläder) eller en mall.
 - Tryck på en lista för att öppna den. Ändra namn, butik och datum med Ändra uppe till höger; där kan du också bocka ur alla varor (för att handla samma lista igen), ta bort de avbockade eller ta bort listan. Markera flera varor: tryck på varorna och flytta dem till en annan lista eller ta bort dem på en gång (Ångra finns).
 

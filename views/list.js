@@ -1,0 +1,137 @@
+// Vy: en lista (lager ovanpå Listor/Historik). Lägg till med sökning och förslag, varor per kategori i butikens ordning,
+// avbockat längst ner. Underlager: Ändra lista, ändra vara, fråga kategori, Klar, Importera text.
+import { storeOf, groups, search, suggestions, qtyText, catById, CATS, UNITS, TYPES, activeLists, left, listIcon, NAME_CHARS, NOTE_CHARS } from '../store.js';
+import { S, el, cur, today, dayDate, shortDate, itemName, isEn } from '../ui.js';
+
+const typeOf = (l) => storeOf(S.state, l)?.type || 'food';
+export const visibleCats = () => CATS.filter((c) => !S.state.hidden.includes(c.id));
+// Sökträffar under fältet (ritas om vid varje tangent utan att hela vyn ritas om).
+export function addResults() {
+  const l = cur(); if (!l || !S.q.trim()) return [];
+  return search(S.state, S.q.replace(/^\s*\d+(?:[.,]\d+)?\s*(?:st|g|kg|l|dl|förp)?\s+/i, ''), typeOf(l), 8).map((h, i) =>
+    el('li', {}, el('button', { class: 'res-row', 'data-act': 'ares', 'data-i': i },
+      el('span', { class: 'res-icon', 'aria-hidden': 'true', text: catById(h.cat).icon }),
+      el('span', { class: 'res-name', 'data-no-tr': '', text: isEn() && h.en ? h.en : h.name }),
+      el('small', { class: 'res-cat', text: catById(h.cat).name + (h.own ? ' · egen' : '') }))));
+}
+export const results = () => { const l = cur(); return l ? search(S.state, S.q.replace(/^\s*\d+(?:[.,]\d+)?\s*(?:st|g|kg|l|dl|förp)?\s+/i, ''), typeOf(l), 8) : []; };
+export const suggest = () => { const l = cur(); return l ? suggestions(S.state, l, today()) : []; };
+
+function itemRow(it, big = false, act = 'itog') {
+  const q = qtyText(it);
+  return el('li', { class: 'item-li' + (it.done ? ' done' : ''), 'data-id': it.id },
+    el('button', { class: 'item-row' + (big ? ' big' : ''), 'data-act': act, 'data-id': it.id, 'aria-pressed': String(!!it.done) },
+      el('span', { class: 'item-box', 'aria-hidden': 'true', text: it.done ? '✓' : '' }),
+      el('span', { class: 'item-main' },
+        el('span', { class: 'item-name', 'data-no-tr': '' }, q ? el('b', { class: 'item-qty', text: q + ' ' }) : null, itemName(it)),
+        it.note ? el('small', { class: 'item-note', 'data-no-tr': '', text: it.note }) : null)),
+    big ? null : el('button', { class: 'icon sm', 'data-act': 'iedit', 'data-id': it.id, 'aria-label': `Ändra: ${it.name}`, text: '⋯' }));
+}
+export function itemGroups(l, big = false, act = 'itog') {
+  const st = storeOf(S.state, l);
+  const gs = groups(l, st, false), done = l.items.filter((x) => x.done);
+  return [
+    gs.map((g) => el('section', { class: 'cat-group' },
+      el('h3', { class: 'cat-h' }, el('span', { 'aria-hidden': 'true', text: catById(g.cat).icon + ' ' }), catById(g.cat).name),
+      el('ul', { class: 'items' }, g.items.map((it) => itemRow(it, big, act))))),
+    done.length ? el('section', { class: 'cat-group done-group' }, el('h3', { class: 'cat-h', text: `Avbockat (${done.length})` }),
+      el('ul', { class: 'items' }, groups(l, st, true).flatMap((g) => g.items).map((it) => itemRow(it, big, act)))) : null,
+  ];
+}
+
+export function viewList() {
+  const l = cur(); if (!l) return null;
+  if (S.ask) return viewAsk(l);
+  if (S.item) return viewItem(l);
+  if (S.finish) return viewFinish(l);
+  if (S.imp) return viewImport(l);
+  const st = storeOf(S.state, l), n = l.items.length;
+  const meta = [st && st.name !== l.name ? st.name : '', l.date ? dayDate(l.date) : '', l.x ? `klar ${shortDate(l.x)}` : ''].filter(Boolean).join(' · ');
+  const head = el('div', { class: 'add-top' },
+    el('button', { class: 'icon', 'data-act': 'lclose', 'aria-label': 'Stäng', text: '✕' }),
+    el('span', { class: 'list-icon', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
+    el('div', { class: 'head-main' }, el('h1', { class: 'add-title', 'data-no-tr': '', text: l.name }),
+      meta || n ? el('small', { class: 'muted' }, meta, n && !l.x ? el('span', {}, meta ? ' · ' : '', el('span', { text: `${left(l)} av ${n} kvar` })) : null) : null),
+    l.x ? null : el('button', { class: 'link', 'data-act': 'leditopen', 'aria-pressed': String(S.ledit), text: S.ledit ? 'Klar' : 'Ändra' }));
+  if (l.x) return el('section', { class: 'card layer list-view' }, head, itemGroups(l, false, 'none'),
+    el('div', { class: 'list-actions' },
+      el('button', { class: 'btn-filled pill', 'data-act': 'hagain', 'data-id': l.id, text: 'Handla igen' }),
+      el('button', { class: 'btn-tonal pill', 'data-act': 'lshare', text: 'Dela som text' }),
+      el('button', { class: 'link danger', 'data-act': 'ldel', text: 'Ta bort' })));
+  const sug = suggest();
+  return el('section', { class: 'card layer list-view' }, head,
+    S.ledit ? listEdit(l) : null,
+    el('div', { class: 'add-wrap' },
+      el('input', { type: 'search', id: 'add-q', class: 'search', value: S.q, placeholder: 'Lägg till vara', 'aria-label': 'Lägg till vara', autocomplete: 'off', enterkeyhint: 'done', maxlength: 120 }),
+      el('ul', { class: 'add-res', id: 'add-res' }, addResults())),
+    sug.length ? el('div', { class: 'sugg' }, el('h2', { class: 'sub-h', text: 'Förslag' }),
+      el('div', { class: 'chips' }, sug.map((s, i) => el('button', { class: 'chip sugg-chip', 'data-act': 'sugg', 'data-i': i, title: suggWhy(s) },
+        el('span', { 'data-no-tr': '', text: '+ ' + itemName(s) }), el('small', { class: 'why', text: suggWhy(s) }))))) : null,
+    S.state.tpls.length ? el('div', { class: 'chips tpl-chips' }, el('span', { class: 'muted small', text: 'Från mall:' }),
+      S.state.tpls.map((t) => el('button', { class: 'chip', 'data-act': 'tplapply', 'data-id': t.id, 'data-no-tr': '', text: t.name }))) : null,
+    n ? itemGroups(l) : el('p', { class: 'muted empty-hint', text: 'Skriv en vara ovan, t.ex. 2 mjölk, 500 g köttfärs eller jeans strl 32.' }),
+    el('div', { class: 'list-actions' },
+      el('button', { class: 'btn-filled pill', 'data-act': 'lfinish', text: '✓ Klar' }),
+      el('button', { class: 'btn-tonal pill', 'data-act': 'lshare', disabled: !n, text: 'Dela som text' }),
+      el('button', { class: 'btn-tonal pill', 'data-act': 'impopen', text: 'Importera text' }),
+      el('button', { class: 'btn-tonal pill', 'data-act': 'tplsave', disabled: !n, text: 'Spara som mall' })));
+}
+export const suggWhy = (s) => (s.kind === 'forgot' ? 'glömdes sist' : s.kind === 'usual' ? `${s.times} av ${s.of} senaste` : `var ${s.every}:e dag`);
+
+function listEdit(l) {
+  return el('div', { class: 'ledit' },
+    el('label', { class: 'field' }, el('span', { text: 'Namn' }), el('input', { type: 'text', maxlength: NAME_CHARS, value: l.name, 'data-act': 'lname', autocomplete: 'off' })),
+    el('label', { class: 'field' }, el('span', { text: 'Butik' }),
+      el('select', { 'data-act': 'lstore' }, el('option', { value: '', text: 'Ingen' }),
+        S.state.stores.map((s) => el('option', { value: s.id, selected: l.store === s.id, 'data-no-tr': '', text: `${s.icon} ${s.name}` })))),
+    el('label', { class: 'field' }, el('span', { text: 'Datum' }), el('input', { type: 'date', value: l.date || '', 'data-act': 'ldate' })),
+    el('div', { class: 'row-actions' }, el('button', { class: 'link danger', 'data-act': 'ldel', text: 'Ta bort listan' })));
+}
+
+function viewItem(l) {
+  const it = l.items.find((x) => x.id === S.item); if (!it) { S.item = null; return viewList(); }
+  const others = activeLists(S.state).filter((x) => x !== l);
+  return el('section', { class: 'card layer' },
+    el('div', { class: 'add-top' }, el('button', { class: 'icon', 'data-act': 'iclose', 'aria-label': 'Stäng', text: '✕' }),
+      el('h1', { class: 'add-title', 'data-no-tr': '', text: itemName(it) })),
+    el('label', { class: 'field' }, el('span', { text: 'Namn' }), el('input', { type: 'text', maxlength: NAME_CHARS, value: it.name, 'data-act': 'iname', autocomplete: 'off' })),
+    el('div', { class: 'qty-row' },
+      el('label', { class: 'field' }, el('span', { text: 'Antal' }), el('input', { type: 'number', min: 0, step: 'any', inputmode: 'decimal', value: it.n ?? '', 'data-act': 'iqty', id: 'i-qty' })),
+      el('label', { class: 'field' }, el('span', { text: 'Enhet' }), el('select', { 'data-act': 'iunit' }, UNITS.map((u) => el('option', { value: u, selected: (it.unit || 'st') === u, text: u }))))),
+    el('label', { class: 'field' }, el('span', { text: 'Anteckning' }), el('input', { type: 'text', maxlength: NOTE_CHARS, value: it.note || '', placeholder: 'T.ex. blå, strl 32', 'data-act': 'inote', autocomplete: 'off' })),
+    el('label', { class: 'field' }, el('span', { text: 'Kategori' }), el('select', { 'data-act': 'icat' }, CATS.map((c) => el('option', { value: c.id, selected: it.cat === c.id, text: `${c.icon} ${c.name}` })))),
+    el('label', { class: 'field' }, el('span', { text: 'Flytta till' }), el('select', { 'data-act': 'imove' }, el('option', { value: '', text: '–' }),
+      others.map((x) => el('option', { value: x.id, 'data-no-tr': '', text: x.name })), el('option', { value: '+', text: '+ Ny lista' }))),
+    el('div', { class: 'row-actions' }, el('button', { class: 'link danger', 'data-act': 'idel', text: 'Ta bort' }), el('button', { class: 'btn-filled pill', 'data-act': 'iclose', text: 'Klar' })));
+}
+
+function viewAsk(l) {
+  const a = S.ask;
+  return el('section', { class: 'card layer' },
+    el('div', { class: 'add-top' }, el('button', { class: 'icon', 'data-act': 'askclose', 'aria-label': 'Stäng', text: '✕' }),
+      el('h1', { class: 'add-title', text: 'Vilken kategori?' })),
+    el('p', {}, el('b', { 'data-no-tr': '', text: a.entry.name }), el('span', { class: 'muted', text: ' – ny vara. Appen kommer ihåg kategorin.' })),
+    el('div', { class: 'chips cat-chips' }, visibleCats().map((c) => el('button', { class: 'chip' + (a.cat === c.id ? ' on' : ''), 'data-act': 'askcat', 'data-id': c.id, 'aria-pressed': String(a.cat === c.id) },
+      el('span', { 'aria-hidden': 'true', text: c.icon + ' ' }), c.name))),
+    el('div', { class: 'row-actions end' }, el('button', { class: 'btn-text', 'data-act': 'askclose', text: 'Avbryt' }), el('button', { class: 'btn-filled pill', 'data-act': 'askcat', 'data-id': a.cat, text: 'Lägg till' })));
+}
+
+function viewFinish(l) {
+  const rest = l.items.filter((x) => !x.done), others = activeLists(S.state).filter((x) => x !== l);
+  return el('section', { class: 'card layer' },
+    el('div', { class: 'add-top' }, el('button', { class: 'icon', 'data-act': 'fclose', 'aria-label': 'Stäng', text: '✕' }), el('h1', { class: 'add-title', text: 'Klar med listan?' })),
+    el('p', { text: rest.length === 1 ? '1 vara är inte avbockad:' : `${rest.length} varor är inte avbockade:` }),
+    el('p', { class: 'muted', 'data-no-tr': '', text: rest.map(itemName).join(', ') }),
+    el('div', { class: 'stack' },
+      el('button', { class: 'btn-filled pill', 'data-act': 'fnew', text: 'Flytta till en ny lista' }),
+      others.map((x) => el('button', { class: 'btn-tonal pill', 'data-act': 'fmove', 'data-id': x.id }, 'Flytta till ', el('span', { 'data-no-tr': '', text: x.name }))),
+      el('button', { class: 'btn-text', 'data-act': 'fonly', text: 'Bara klar – låt dem stå kvar' })));
+}
+
+function viewImport(l) {
+  return el('section', { class: 'card layer' },
+    el('div', { class: 'add-top' }, el('button', { class: 'icon', 'data-act': 'impclose', 'aria-label': 'Stäng', text: '✕' }), el('h1', { class: 'add-title', text: 'Importera text' })),
+    el('p', { class: 'muted small', text: 'Klistra in en lista, en vara per rad (t.ex. från ett sms). Antal och anteckningar förstås, och varje rad får en kategori.' }),
+    el('textarea', { id: 'imp-text', rows: 8, autocomplete: 'off', placeholder: '2 mjölk\nbröd\ntandkräm' }),
+    el('div', { class: 'row-actions end' }, el('button', { class: 'btn-text', 'data-act': 'impclose', text: 'Avbryt' }), el('button', { class: 'btn-filled pill', 'data-act': 'impdo', text: 'Lägg till' })));
+}

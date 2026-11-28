@@ -1,0 +1,179 @@
+// UI-flöden (T-API) i testbygget med tools/tests/ui-seed.json; today.txt låser idag till lördag 2026-11-28.
+const q = (s) => document.querySelector(s);
+const qa = (s) => [...document.querySelectorAll(s)];
+const stored = () => JSON.parse(localStorage.getItem('sb.data'));
+const tab = async (v) => { q(`.tabbar [data-view="${v}"]`).click(); await T.wait(); };
+const act = async (a, id) => { const b = q(`[data-act="${a}"]` + (id != null ? `[data-id="${id}"]` : '')); if (!b) throw new Error('saknas: ' + a + ' ' + (id ?? '')); b.click(); await T.wait(); };
+const type = async (text) => { const i = q('#add-q'); i.value = text; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await T.wait(); };
+const change = (e, v) => { if (e.type === 'checkbox') e.checked = v; else e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
+const cats = () => qa('.list-view .cat-group:not(.done-group) .cat-h').map((h) => h.textContent.replace(/^\S+\s/, ''));
+const itemNames = () => qa('.list-view .cat-group:not(.done-group) .item-name').map((x) => x.textContent);
+const listByName = (n, done = false) => stored().lists.find((l) => l.name === n && !!l.x === done);
+const back = async () => { history.back(); await T.wait(250); };
+let clip = '';
+Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { clip = t; } }, configurable: true });
+
+T.test('start i Listor: version, grupper efter datum', () => {
+  T.ok(/^v\d+\.\d+\.\d+$/.test(q('#version').textContent), 'version');
+  T.eq(qa('.group h2').map((h) => h.textContent), ['Senare']);
+  T.eq(qa('.list-name').map((x) => x.textContent), ['Apoteket']);
+  T.ok(q('.list-info').textContent.startsWith('2 av 2 kvar'));
+});
+T.test('ny lista: Coop, idag – varor hamnar i rätt kategori och ordning', async () => {
+  await act('nlopen');
+  await act('nlstore', 's1'); await act('nldate', 'today'); await act('nlcreate');
+  T.ok(q('.list-view') && q('#add-q'), 'listan öppen');
+  for (const t of ['2 mjölk', 'bröd', 'tandkräm', 'bananer']) await type(t);
+  T.eq(cats(), ['Frukt & grönt', 'Bröd', 'Mejeri', 'Hygien']);
+  T.eq(itemNames(), ['Bananer', 'Bröd', '2 Mjölk', 'Tandkräm']);
+  const l = listByName('Coop');
+  T.eq([l.store, l.date, l.items.find((x) => x.name === 'Mjölk').n], ['s1', '2026-11-28', 2]);
+  await type('mjölk');
+  T.eq(listByName('Coop').items.find((x) => x.name === 'Mjölk').n, 3, 'dubblett ökar antal');
+});
+T.test('sökning: "tand" visar Tandkräm först; tryck lägger till', async () => {
+  const i = q('#add-q'); i.value = 'tand'; i.dispatchEvent(new Event('input', { bubbles: true })); await T.wait();
+  T.eq(q('#add-res .res-name').textContent, 'Tandkräm');
+  T.ok(q('#add-res .res-cat').textContent.includes('Hygien'));
+  i.value = 'tandtr'; i.dispatchEvent(new Event('input', { bubbles: true })); await T.wait();
+  await act('ares'); T.ok(listByName('Coop').items.some((x) => x.name === 'Tandtråd'));
+  T.eq(q('#add-q').value, '', 'fältet töms');
+});
+T.test('förslag: butikens vanliga (Kaffe i 3 av 4) – tryck lägger till', async () => {
+  const chips = qa('.sugg-chip').map((c) => c.textContent);
+  T.ok(chips.some((c) => c.startsWith('+ Kaffe')), chips.join('|'));
+  T.ok(!chips.some((c) => c.includes('Mjölk')), 'mjölk bara i två listor');
+  q('.sugg-chip').click(); await T.wait();
+  T.ok(listByName('Coop').items.some((x) => x.name === 'Kaffe'));
+});
+T.test('okänd vara frågar kategori en gång och kommer ihåg den', async () => {
+  await type('pepparkakshus');
+  T.ok(q('[data-act="askcat"]'), 'frågan visas');
+  await act('askcat', 'bread');
+  T.eq(listByName('Coop').items.find((x) => x.name === 'Pepparkakshus').cat, 'bread');
+  T.ok(stored().own.some((o) => o.name === 'Pepparkakshus' && o.cat === 'bread'));
+  await type('2 pepparkakshus');
+  T.ok(!q('[data-act="askcat"]'), 'frågar inte igen');
+});
+T.test('bocka av med ett tryck → Avbockat, Ångra', async () => {
+  const id = listByName('Coop').items.find((x) => x.name === 'Bröd').id;
+  await act('itog', id);
+  T.eq(listByName('Coop').items.find((x) => x.id === id).done, 1);
+  T.ok(q('.done-group .item-name').textContent === 'Bröd');
+  q('#snack-action').click(); await T.wait();
+  T.eq(listByName('Coop').items.find((x) => x.id === id).done, undefined, 'Ångra');
+});
+T.test('ändra vara: anteckning och antal', async () => {
+  const id = listByName('Coop').items.find((x) => x.name === 'Bananer').id;
+  await act('iedit', id);
+  change(q('[data-act="inote"]'), 'ekologiska'); change(q('[data-act="iqty"]'), '6'); await T.wait();
+  await act('iclose');
+  const it = listByName('Coop').items.find((x) => x.id === id);
+  T.eq([it.note, it.n], ['ekologiska', 6]);
+});
+T.test('Bakåt stänger listan innan fliken byts', async () => {
+  await tab('history'); await tab('lists');
+  await act('lopen', listByName('Coop').id);
+  T.ok(q('.list-view'));
+  await back();
+  T.ok(!q('.list-view') && q('[data-act="nlopen"]'), 'listan stängd, fortfarande Listor');
+  await back();
+  T.eq(location.hash, '#history');
+  await tab('lists');
+});
+T.test('gångordning: Bröd före Frukt & grönt sorterar om listan', async () => {
+  await tab('settings');
+  await act('sopen', 's1');
+  await act('sup', 'bread');
+  T.eq(stored().stores[0].order.slice(0, 2), ['bread', 'produce']);
+  await tab('lists');
+  await act('lopen', listByName('Coop').id);
+  T.eq(cats().slice(0, 2), ['Bröd', 'Frukt & grönt']);
+  await act('lclose');
+});
+T.test('Lager 157 (kläder): jeans strl 32 → Kläder med anteckning', async () => {
+  await act('nlopen'); await act('nlnewstore');
+  q('#nl-store').value = 'Lager 157'; q('#nl-store').dispatchEvent(new Event('input', { bubbles: true }));
+  change(q('#nl-type'), 'clothes');
+  await act('nlcreate');
+  await type('jeans strl 32');
+  const l = listByName('Lager 157');
+  T.eq([stored().stores.find((s) => s.name === 'Lager 157').type, l.items[0].name, l.items[0].cat, l.items[0].note], ['clothes', 'Jeans', 'clothes', 'strl 32']);
+  const i = q('#add-q'); i.value = 'stru'; i.dispatchEvent(new Event('input', { bubbles: true })); await T.wait();
+  T.ok(q('#add-res .res-cat').textContent.startsWith('Kläder'), 'kläder först i klädbutik');
+  await act('lclose');
+});
+T.test('flytta vara mellan listor', async () => {
+  await act('lopen', listByName('Coop').id);
+  await type('strumpor');
+  const id = listByName('Coop').items.find((x) => x.name === 'Strumpor').id;
+  await act('iedit', id);
+  change(q('[data-act="imove"]'), listByName('Lager 157').id); await T.wait();
+  T.ok(!listByName('Coop').items.some((x) => x.name === 'Strumpor') && listByName('Lager 157').items.some((x) => x.name === 'Strumpor'));
+});
+T.test('dela som text och importera text ger samma varor', async () => {
+  await act('lshare'); await T.wait(100);
+  T.ok(clip.includes('- 3 Mjölk') && clip.includes('- 6 Bananer (ekologiska)'), clip);
+  const before = listByName('Coop').items.map(({ id, ...x }) => x);
+  await act('lclose'); await act('nlopen'); q('#nl-name').value = 'Kopia'; await act('nlcreate');
+  await act('impopen');
+  q('#imp-text').value = clip; await act('impdo');
+  const strip = (a) => a.map(({ ref, ...x }) => Object.fromEntries(Object.entries(x).sort())).sort((x, y) => x.name.localeCompare(y.name));
+  T.eq(strip(listByName('Kopia').items.map(({ id, ...x }) => x)), strip(before));
+  await act('leditopen'); await act('ldel');
+  T.ok(!listByName('Kopia') && stored().trash.some((l) => l.name === 'Kopia'), 'i papperskorgen');
+});
+T.test('Handla: dagens lista med stor text, bara bocka av', async () => {
+  await tab('shop');
+  T.eq(q('.shop-head .view-title').textContent, 'Coop');
+  T.ok(q('.item-row.big') && !q('.card.shop [data-act="iedit"]'));
+  const id = listByName('Coop').items.find((x) => x.name === 'Mjölk').id;
+  await act('stog', id);
+  T.eq(listByName('Coop').items.find((x) => x.id === id).done, 1);
+});
+T.test('Klar: ej avbockat flyttas till en ny lista, listan till Historik', async () => {
+  await tab('lists');
+  await act('lopen', listByName('Coop').id);
+  await act('lfinish');
+  T.ok(q('[data-act="fnew"]'), 'frågar om resten');
+  await act('fnew');
+  const done = listByName('Coop', true) && stored().lists.filter((l) => l.name === 'Coop' && l.x && l.x === '2026-11-28')[0];
+  T.eq(done.items.map((x) => x.name), ['Mjölk']);
+  T.ok(listByName('Coop').items.some((x) => x.name === 'Bröd') && !listByName('Coop').items.some((x) => x.name === 'Mjölk'), 'resten i en ny lista');
+});
+T.test('efter tre klara Coop-listor med mjölk föreslås mjölk', async () => {
+  await act('lopen', listByName('Coop').id);
+  T.ok(qa('.sugg-chip').some((c) => c.textContent.startsWith('+ Mjölk')), qa('.sugg-chip').map((c) => c.textContent).join('|'));
+  await act('lclose');
+});
+T.test('Historik: månadsrubriker, sök på vara, handla igen', async () => {
+  await tab('history');
+  T.eq(qa('.month-h').map((h) => h.textContent), ['November 2026', 'Oktober 2026']);
+  const s = q('#h-q'); s.value = 'ägg'; s.dispatchEvent(new Event('input', { bubbles: true })); await T.wait();
+  T.eq(qa('.hist-li').length, 1);
+  const n = stored().lists.filter((l) => !l.x).length;
+  await act('hagain');
+  T.eq(stored().lists.filter((l) => !l.x).length, n + 1);
+  T.ok(q('.list-view') && location.hash === '#lists', 'ny lista öppen i Listor');
+  await act('lclose');
+});
+T.test('papperskorg: återställ', async () => {
+  await tab('settings'); await act('trashopen');
+  q('[data-act="trest"]').click(); await T.wait();
+  T.ok(listByName('Kopia'), 'tillbaka');
+  await act('trashclose');
+});
+T.test('export → import ger samma data; ogiltig data hoppas över', async () => {
+  const data = stored();
+  q('details[data-sec="g-app"]').open = true; q('details[data-sec="data"]').open = true; q('details[data-sec="data-more"]').open = true;
+  await T.wait();
+  q('#import-text').value = '{trasig'; await act('import'); await T.wait(100);
+  T.ok(q('#import-error').textContent.length > 0, 'fel visas');
+  const env = { app: 'shopping-buddy', format: 1, exported: '2026-11-28', data: { ...data, lists: [...data.lists, { id: 'x', name: '' }, 7] } };
+  q('#import-text').value = JSON.stringify(env); await act('import'); await T.wait(100);
+  T.ok(q('#import-dialog').open && q('#imp-sum').textContent.includes('2 ogiltiga'), q('#imp-sum').textContent);
+  q('#imp-ok').click(); q('#import-dialog').close(); await T.wait();
+  const canon = (v) => (Array.isArray(v) ? v.map(canon).sort((a, b) => String(a?.id ?? '').localeCompare(String(b?.id ?? ''))) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).sort().map(([k, x]) => [k, k === 'order' || k === 'items' ? x.map(canon) : canon(x)])) : v);
+  T.eq(canon(stored()), canon(data));
+});

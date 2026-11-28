@@ -1,0 +1,57 @@
+// Vy: Listor – aktiva listor grupperade efter datum, och lagret + Ny lista.
+import { dateGroups, storeOf, left, listIcon, TYPES, TYPE_IDS, addDays, nextSaturday, LIM, NAME_CHARS, STORE_CHARS } from '../store.js';
+import { S, el, today, dayDate, itemName } from '../ui.js';
+
+export function listRow(l, act = 'lopen') {
+  const st = storeOf(S.state, l), n = l.items.length, k = left(l);
+  const names = l.items.filter((x) => !x.done).slice(0, 4).map(itemName).join(', ');
+  return el('li', { class: 'list-li t-' + (st?.type || 'none') },
+    el('button', { class: 'list-row', 'data-act': act, 'data-id': l.id },
+      el('span', { class: 'list-icon', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
+      el('span', { class: 'list-main' },
+        el('span', { class: 'list-top' }, el('span', { class: 'list-name', 'data-no-tr': '', text: l.name }),
+          l.date ? el('span', { class: 'list-date' + (l.date < today() ? ' late' : ''), text: dayDate(l.date) }) : null),
+        el('small', { class: 'list-info' }, n ? (k ? `${k} av ${n} kvar` : 'Allt avbockat') : 'Tom lista',
+          names ? el('span', { class: 'list-names', 'data-no-tr': '', text: ' · ' + names }) : null))));
+}
+
+export function viewLists() {
+  const g = dateGroups(S.state, today());
+  return [
+    el('div', { class: 'view-head' }, el('h1', { class: 'view-title', text: 'Listor' }),
+      el('button', { class: 'btn-filled fab', 'data-act': 'nlopen', text: '+ Ny lista' })),
+    g.length ? g.map((x) => el('section', { class: 'group' }, el('h2', { text: x.name }), el('ul', { class: 'lists' }, x.lists.map((l) => listRow(l)))))
+      : el('section', { class: 'card empty' },
+        el('p', { text: 'Inga listor än.' }),
+        el('p', { class: 'muted', text: 'Tryck + Ny lista, välj butik och datum och lägg till varor. Varorna sorteras i butikens gångordning.' })),
+  ];
+}
+
+// + Ny lista (lager): namn, butik (välj eller skapa), datum.
+export function viewNewList() {
+  const n = S.newList, t = today();
+  const dates = [['today', 'Idag', t], ['tomorrow', 'Imorgon', addDays(t, 1)], ['sat', 'Lördag', nextSaturday(t)], ['own', 'Eget datum', ''], ['none', 'Inget', '']];
+  const recent = [...new Set(S.state.lists.map((l) => l.store).filter(Boolean))].map((id) => S.state.stores.find((s) => s.id === id)).filter(Boolean);
+  const stores = [...recent, ...S.state.stores.filter((s) => !recent.includes(s))];
+  return el('section', { class: 'card layer' },
+    el('div', { class: 'add-top' },
+      el('button', { class: 'icon', 'data-act': 'nlclose', 'aria-label': 'Stäng', text: '✕' }),
+      el('h1', { class: 'add-title', text: 'Ny lista' })),
+    el('label', { class: 'field' }, el('span', { text: 'Namn (valfritt)' }),
+      el('input', { type: 'text', id: 'nl-name', maxlength: NAME_CHARS, value: n.name, placeholder: 'T.ex. Lördag – Coop', autocomplete: 'off' })),
+    el('h2', { class: 'sub-h', text: 'Butik' }),
+    el('div', { class: 'chips' },
+      el('button', { class: 'chip' + (!n.store && !n.newStore ? ' on' : ''), 'data-act': 'nlstore', 'data-id': '', 'aria-pressed': String(!n.store && !n.newStore), text: 'Ingen' }),
+      stores.map((s) => el('button', { class: 'chip' + (n.store === s.id ? ' on' : ''), 'data-act': 'nlstore', 'data-id': s.id, 'aria-pressed': String(n.store === s.id) },
+        el('span', { 'aria-hidden': 'true', text: s.icon + ' ' }), el('span', { 'data-no-tr': '', text: s.name }))),
+      S.state.stores.length < LIM.stores ? el('button', { class: 'chip' + (n.newStore ? ' on' : ''), 'data-act': 'nlnewstore', text: '+ Ny butik' }) : null),
+    n.newStore ? el('div', { class: 'pick-row' },
+      el('input', { type: 'text', id: 'nl-store', maxlength: STORE_CHARS, value: n.newStore.name, placeholder: 'Butikens namn', 'aria-label': 'Butikens namn', autocomplete: 'off' }),
+      el('select', { id: 'nl-type', 'aria-label': 'Typ av butik', class: 'type-sel' }, TYPE_IDS.map((k) => el('option', { value: k, selected: n.newStore.type === k, text: `${TYPES[k].icon} ${TYPES[k].name}` })))) : null,
+    el('h2', { class: 'sub-h', text: 'Datum' }),
+    el('div', { class: 'chips' }, dates.map(([k, label, d]) => el('button', { class: 'chip' + (n.dateMode === k ? ' on' : ''), 'data-act': 'nldate', 'data-id': k, 'aria-pressed': String(n.dateMode === k) },
+      el('span', { text: label }), d && k !== 'today' && k !== 'tomorrow' ? el('span', { 'data-no-tr': '', text: ' ' + dayDate(d).replace(/^\S+ /, '') }) : null))),
+    n.dateMode === 'own' ? el('label', { class: 'field' }, el('span', { text: 'Datum' }), el('input', { type: 'date', id: 'nl-date', value: n.date || '' })) : null,
+    el('p', { class: 'import-error small', id: 'nl-error', role: 'alert' }),
+    el('button', { class: 'primary', 'data-act': 'nlcreate', text: 'Skapa lista' }));
+}

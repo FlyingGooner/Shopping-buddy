@@ -1,0 +1,32 @@
+{
+  "sb.lang": "sv",
+  "sb.pwd": "Testkod-1234-abcD!",
+  "sb.data": {
+    "version": 1,
+    "stores": [
+      { "id": "s1", "name": "Coop", "type": "food", "icon": "🛒" },
+      { "id": "s3", "name": "Apoteket", "type": "pharmacy", "icon": "💊" }
+    ],
+    "lists": [
+      { "id": "l1", "name": "Apoteket", "store": "s3", "date": "2026-12-03", "c": "2026-11-27", "u": "2026-11-27", "items": [
+        { "id": "a1", "name": "Plåster", "cat": "pharmacy", "ref": "plaster" },
+        { "id": "a2", "name": "Solkräm", "cat": "hygiene", "ref": "solkram", "note": "faktor 30" } ] },
+      { "id": "h1", "name": "Coop", "store": "s1", "c": "2026-11-07", "u": "2026-11-07", "x": "2026-11-07", "items": [
+        { "id": "b1", "name": "Mjölk", "cat": "dairy", "ref": "mjolk", "done": 1 },
+        { "id": "b2", "name": "Tandkräm", "cat": "hygiene", "ref": "tandkram", "done": 1 },
+        { "id": "b3", "name": "Kaffe", "cat": "pantry", "ref": "kaffe", "done": 1 } ] },
+      { "id": "h2", "name": "Coop", "store": "s1", "c": "2026-11-14", "u": "2026-11-14", "x": "2026-11-14", "items": [
+        { "id": "c1", "name": "Mjölk", "cat": "dairy", "ref": "mjolk", "done": 1 },
+        { "id": "c2", "name": "Ägg", "cat": "dairy", "ref": "agg", "done": 1 } ] },
+      { "id": "h3", "name": "Coop", "store": "s1", "c": "2026-10-20", "u": "2026-10-20", "x": "2026-10-20", "items": [
+        { "id": "d1", "name": "Tandkräm", "cat": "hygiene", "ref": "tandkram", "done": 1 },
+        { "id": "d2", "name": "Kaffe", "cat": "pantry", "ref": "kaffe", "done": 1 } ] },
+      { "id": "h4", "name": "Coop", "store": "s1", "c": "2026-10-01", "u": "2026-10-01", "x": "2026-10-01", "items": [
+        { "id": "e1", "name": "Tandkräm", "cat": "hygiene", "ref": "tandkram", "done": 1 },
+        { "id": "e2", "name": "Kaffe", "cat": "pantry", "ref": "kaffe", "done": 1 } ] }
+    ],
+    "own": [{ "id": "o1", "name": "Kardemumma hel", "cat": "pantry" }],
+    "tpls": [{ "id": "t1", "name": "Tacokväll", "items": [{ "name": "Tortillabröd", "cat": "bread" }, { "name": "Köttfärs", "cat": "meat", "n": 500, "unit": "g" }, { "name": "Tacokrydda", "cat": "pantry" }] }],
+    "backup": { "remind": "off" }
+  }
+}

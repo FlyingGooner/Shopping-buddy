@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f1f1f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+  <title>Shopping buddy</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="status" role="status" aria-live="polite"></div>
+  <header class="topbar">
+    <span class="brand">Shopping buddy</span>
+    <span id="version" class="version" aria-label="Appversion"></span>
+  </header>
+  <main id="app"></main>
+  <nav class="tabbar" aria-label="Vyer">
+    <a class="tab" href="#lists" data-view="lists"><span aria-hidden="true">📝</span>Listor</a>
+    <a class="tab" href="#shop" data-view="shop"><span aria-hidden="true">🛒</span>Handla</a>
+    <a class="tab" href="#history" data-view="history"><span aria-hidden="true">🕘</span>Historik</a>
+    <a class="tab" href="#settings" data-view="settings"><span aria-hidden="true">⚙️</span>Inst.</a>
+  </nav>
+  <!-- In-app manual (Inställningar → Hjälp), cloned by helpCard() in views/settings.js. Built from docs/MANUAL.md by tools/tools/build-help.mjs – edit only MANUAL.md. -->
+  <template id="help-tpl">
+    <section class="card help">
+      <h2>Hjälp</h2>
+      <details><summary>Kom igång</summary>
+        <p>Tryck + Ny lista. Välj butik (eller skapa en med + Ny butik och välj typ: mat, kläder, apotek, bygg eller övrigt) och datum: Idag, Imorgon, Lördag, eget eller inget. Namnet är valfritt – utan namn heter listan som butiken.</p>
+        <p>Skriv en vara i fältet Lägg till vara. Redan efter några bokstäver kommer förslag: tand → Tandkräm. Tryck på förslaget eller tryck Enter för att lägga till det du skrivit.</p>
+        <p>Antal och anteckning förstås direkt: 2 mjölk, 500 g köttfärs, jeans strl 32 eller tröja (blå).</p>
+      </details>
+      <details><summary>Listor</summary>
+        <p>Fliken Listor visar aktiva listor grupperade efter datum: Idag, Imorgon, Den här veckan, Senare och Utan datum. Listor med passerat datum står under Idag med rött datum.</p>
+        <p>Varje rad visar butikens ikon, namn, datum och hur många varor som är kvar. Kanten till vänster har butikstypens färg.</p>
+        <p>Tryck på en lista för att öppna den. Ändra namn, butik och datum med Ändra uppe till höger; där kan du också ta bort listan.</p>
+      </details>
+      <details><summary>Varor</summary>
+        <p>Varorna grupperas per kategori i butikens gångordning. Tryck på en vara för att bocka av den – den flyttas ner till Avbockat. Ångra finns direkt efteråt.</p>
+        <p>Tryck på ⋯ (eller håll inne på varan) för att ändra namn, antal, enhet, anteckning eller kategori, flytta varan till en annan lista eller ta bort den. Svep åt vänster på en vara för att ta bort den.</p>
+        <p>Lägger du till något som redan står på listan ökas antalet i stället.</p>
+        <p>En vara som inte finns i katalogen frågar efter kategori en gång (med en gissning förvald). Appen kommer sedan ihåg den under Egna varor.</p>
+        <p>I en klädbutik visas kläder och skor först i sökningen, i en matbutik livsmedel.</p>
+      </details>
+      <details><summary>Förslag</summary>
+        <p>Under sökfältet står förslag som chips. Tryck på ett för att lägga till det – inget läggs till automatiskt.</p>
+        <p>Glömdes sist: varor som stod på förra listan i samma butik men inte bockades av.</p>
+        <p>Butikens vanliga: varor som köpts i minst 3 av de 6 senaste listorna i butiken.</p>
+        <p>Takt: varor du köpt minst 3 gånger, när det gått längre än vanligt sedan sist.</p>
+        <p>Förslagen räknas fram på telefonen ur dina klara listor. Ingen AI-tjänst, inget skickas iväg.</p>
+      </details>
+      <details><summary>Klar, dela och mallar</summary>
+        <p>Tryck ✓ Klar när du handlat. Listan flyttas till Historik. Finns det varor kvar kan du flytta dem till en ny lista eller en annan aktiv lista.</p>
+        <p>Dela som text skickar listan som vanlig text i kategoriordning (✓ för avbockat), t.ex. i sms. Utan delning kopieras texten.</p>
+        <p>Importera text: klistra in en lista med en vara per rad, så får varje rad en kategori.</p>
+        <p>Spara som mall sparar listans varor (t.ex. Tacokväll). Mallarna står under sökfältet i varje lista: tryck för att lägga till alla varor.</p>
+      </details>
+      <details><summary>Handla</summary>
+        <p>Fliken Handla visar listan med dagens datum, annars den du senast öppnade, med stor text. Har du flera listor väljer du överst.</p>
+        <p>Tryck för att bocka av. Skärmen hålls tänd medan du handlar (om telefonen stöder det).</p>
+      </details>
+      <details><summary>Historik</summary>
+        <p>Klara listor står under månadsrubriker, senast först. Sök på en vara, t.ex. tandkräm, för att se när du köpte den.</p>
+        <p>Handla igen gör en ny lista med samma butik och samma varor.</p>
+      </details>
+      <details><summary>Butiker och kategorier</summary>
+        <p>Under Inställningar → Butiker och varor → Butiker lägger du till butiker och ändrar namn, typ och ikon.</p>
+        <p>Gångordning: flytta kategorierna upp och ner i den ordning du går genom butiken. Listan sorteras om direkt. Standardordning återställer.</p>
+        <p>Kategorier: dölj kategorier du aldrig använder.</p>
+        <p>Egna varor: byt namn eller kategori på varor du skrivit själv, eller ta bort dem.</p>
+        <p>Papperskorg: borttagna listor ligger kvar i 30 dagar (ändra under Papperskorg) och kan återställas.</p>
+      </details>
+      <details><summary>Bakåt</summary>
+        <p>Bakåt stänger det som är öppet (en vara, en lista, Ny lista, en butik eller papperskorgen) och går sedan tillbaka genom flikarna du besökt.</p>
+      </details>
+      <details><summary>Språk</summary>
+        <p>Appen är på svenska från början. Byt språk under Inställningar → Allmänt → Språk. Katalogens varor visas på valt språk; det du själv skriver översätts inte.</p>
+      </details>
+      <details><summary>Backup och flytt</summary>
+        <p>Under Inställningar → Allmänt → Data: tryck Spara backup-fil. Filen krypteras alltid med din kod, som appen skapar åt dig. Under Din kod finns Visa, Kopiera och Ny kod – spara koden i din lösenordshanterare.</p>
+        <p>För att läsa tillbaka: tryck Läs in backup-fil, kontrollera sammanfattningen och tryck Ersätt. All nuvarande data ersätts – Ångra finns direkt efteråt.</p>
+        <p>Appen påminner om backup varje månad (ändra under Data). Radera all data ligger sist under Fler val.</p>
+      </details>
+      <details><summary>Installera som app</summary>
+        <img class="shot" src="docs/manual/install-android.png" alt="Android: Chrome-menyn ⋮ → Installera app" width="390" loading="lazy">
+        <p>Android (Chrome): öppna appens länk, tryck ⋮ uppe till höger och välj Installera app.</p>
+        <img class="shot" src="docs/manual/install-ios.png" alt="iPhone: Safari → Dela → Lägg till på hemskärmen" width="390" loading="lazy">
+        <p>iPhone (Safari): öppna länken i Safari, tryck Dela och välj Lägg till på hemskärmen → Lägg till.</p>
+      </details>
+      <details><summary>Integritet</summary>
+        <p>Appen gör inga anrop – ingen server, ingen analys, inget konto. Allt du skriver finns bara i den här telefonen.</p>
+      </details>
+    </section>
+  </template>
+  <template id="help-tpl-en">
+    <section class="card help">
+      <h2>Help</h2>
+      <details><summary>Get started</summary>
+        <p>Tap + New list. Pick a store (or create one with + New store and choose a type: food, clothes, pharmacy, DIY or other) and a date: Today, Tomorrow, Saturday, your own or none. The name is optional – without one the list is named after the store.</p>
+        <p>Type an item in the Add item field. After a few letters suggestions appear: tooth → Toothpaste. Tap the suggestion or press Enter to add what you typed.</p>
+        <p>Quantity and note are understood right away: 2 milk, 500 g minced beef, jeans size 32 or jumper (blue).</p>
+      </details>
+      <details><summary>Lists</summary>
+        <p>The Lists tab shows active lists grouped by date: Today, Tomorrow, This week, Later and No date. Lists with a past date are under Today with a red date.</p>
+        <p>Each row shows the store's icon, the name, the date and how many items are left. The edge on the left has the colour of the store type.</p>
+        <p>Tap a list to open it. Change name, store and date with Edit at the top right; you can also delete the list there.</p>
+      </details>
+      <details><summary>Items</summary>
+        <p>Items are grouped by category in the store's aisle order. Tap an item to tick it off – it moves down to Ticked off. Undo is available right after.</p>
+        <p>Tap ⋯ (or press and hold the item) to change name, quantity, unit, note or category, move the item to another list or remove it. Swipe left on an item to remove it.</p>
+        <p>Adding something that is already on the list increases the quantity instead.</p>
+        <p>An item that is not in the catalogue asks for a category once (with a guess preselected). The app then remembers it under Own items.</p>
+        <p>In a clothes store, clothes and shoes come first in the search; in a food store, groceries.</p>
+      </details>
+      <details><summary>Suggestions</summary>
+        <p>Suggestions are shown as chips below the search field. Tap one to add it – nothing is added automatically.</p>
+        <p>Forgotten last time: items that were on the previous list for the same store but were not ticked off.</p>
+        <p>Store's usual: items bought in at least 3 of the last 6 lists at the store.</p>
+        <p>Pace: items you have bought at least 3 times, when it has been longer than usual since the last time.</p>
+        <p>Suggestions are worked out on the phone from your finished lists. No AI service, nothing is sent anywhere.</p>
+      </details>
+      <details><summary>Done, share and templates</summary>
+        <p>Tap ✓ Done when you have shopped. The list moves to History. If items are left you can move them to a new list or another active list.</p>
+        <p>Share as text sends the list as plain text in category order (✓ for ticked off), e.g. in a text message. Without sharing the text is copied.</p>
+        <p>Import text: paste a list with one item per line, and every line gets a category.</p>
+        <p>Save as template saves the list's items (e.g. Taco night). Templates are shown below the search field in every list: tap to add all its items.</p>
+      </details>
+      <details><summary>Shop</summary>
+        <p>The Shop tab shows the list with today's date, otherwise the one you opened last, in large text. With several lists you choose at the top.</p>
+        <p>Tap to tick off. The screen stays on while you shop (if the phone supports it).</p>
+      </details>
+      <details><summary>History</summary>
+        <p>Finished lists are under month headings, newest first. Search for an item, e.g. toothpaste, to see when you bought it.</p>
+        <p>Shop again makes a new list with the same store and the same items.</p>
+      </details>
+      <details><summary>Stores and categories</summary>
+        <p>Under Settings → Stores and items → Stores you add stores and change name, type and icon.</p>
+        <p>Aisle order: move the categories up and down in the order you walk through the store. The list is re-sorted at once. Default order resets it.</p>
+        <p>Categories: hide categories you never use.</p>
+        <p>Own items: rename or change the category of items you typed yourself, or remove them.</p>
+        <p>Trash: deleted lists stay for 30 days (change under Trash) and can be restored.</p>
+      </details>
+      <details><summary>Back</summary>
+        <p>Back closes what is open (an item, a list, New list, a store or the trash) and then goes back through the tabs you visited.</p>
+      </details>
+      <details><summary>Language</summary>
+        <p>The app starts in Swedish. Change the language under Settings → General → Language. Catalogue items are shown in the chosen language; what you write yourself is not translated.</p>
+      </details>
+      <details><summary>Backup and moving</summary>
+        <p>Under Settings → General → Data: tap Save backup file. The file is always encrypted with your code, which the app creates for you. Under Your code you find Show, Copy and New code – keep the code in your password manager.</p>
+        <p>To restore: tap Restore backup file, check the summary and tap Replace. All current data is replaced – Undo is available right afterwards.</p>
+        <p>The app reminds you to back up every month (change under Data). Delete all data is last under More options.</p>
+      </details>
+      <details><summary>Install as an app</summary>
+        <img class="shot" src="docs/manual/install-android-en.png" alt="Android: Chrome menu ⋮ → Install app" width="390" loading="lazy">
+        <p>Android (Chrome): open the app link, tap ⋮ at the top right and choose Install app.</p>
+        <img class="shot" src="docs/manual/install-ios-en.png" alt="iPhone: Safari → Share → Add to Home Screen" width="390" loading="lazy">
+        <p>iPhone (Safari): open the link in Safari, tap Share and choose Add to Home Screen → Add.</p>
+      </details>
+      <details><summary>Privacy</summary>
+        <p>The app makes no requests – no server, no analytics, no account. Everything you write is only on this phone.</p>
+      </details>
+    </section>
+  </template>
+  <dialog id="confirm-dialog" aria-labelledby="cd-title">
+    <form method="dialog">
+      <h2 id="cd-title">Radera all data?</h2>
+      <p class="muted">All data tas bort från den här enheten. Det går inte att ångra – spara en backup-fil först om du vill kunna få tillbaka den.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="cancel">Avbryt</button>
+        <button type="submit" class="btn-danger" value="ok" id="cd-ok">Radera</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="newcode-dialog" aria-labelledby="nk-title">
+    <form method="dialog">
+      <h2 id="nk-title">Byta kod?</h2>
+      <p class="muted">Backup-filer du redan har sparat går bara att öppna med den gamla koden. Har du inte kvar den gamla koden blir de värdelösa. Spara en ny backup direkt efter bytet.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="cancel">Avbryt</button>
+        <button type="submit" class="btn-danger" value="ok" id="nk-ok">Bara byt</button>
+        <button type="submit" class="btn-filled" value="save" id="nk-save">Byt och spara backup</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="del-dialog" aria-labelledby="del-title" aria-describedby="del-text">
+    <form method="dialog">
+      <h2 id="del-title">Ta bort?</h2>
+      <p class="muted" id="del-text"></p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="cancel" id="del-cancel" autofocus>Avbryt</button>
+        <button type="submit" class="btn-danger" value="ok" id="del-ok">Ta bort</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="pw-dialog" aria-labelledby="pw-title">
+    <form method="dialog" novalidate>
+      <h2 id="pw-title">Spara backup-fil</h2>
+      <p class="muted" id="pw-text"></p>
+      <input type="text" id="pw-user" name="username" autocomplete="username" value="Shopping buddy backup" readonly tabindex="-1" aria-hidden="true" class="sr-only">
+      <label class="field" id="pw-1-row"><span>Lösenord</span><input type="password" id="pw-1" name="password" maxlength="200" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label class="field" id="pw-2-row"><span>Upprepa lösenord</span><input type="password" id="pw-2" name="confirm-password" maxlength="200" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label class="check" id="pw-show-row"><input type="checkbox" id="pw-show" autocomplete="off"> Visa lösenord</label>
+      <div class="pw-preview-row"><p class="pw-preview" id="pw-preview" aria-hidden="true" hidden></p><button type="button" class="btn-text" id="pw-copy" hidden>Kopiera</button></div>
+      <button type="button" class="btn-text" id="pw-gen">Skapa slumpmässigt lösenord</button>
+      <p class="muted small" id="pw-note" role="status"></p>
+      <p class="muted small" id="pw-hint">Minst 16 tecken med stor och liten bokstav, siffra och specialtecken. Välj inte ett vanligt ord + årtal.</p>
+      <p class="muted" id="pw-warn"></p>
+      <p class="import-error small" id="pw-error" role="alert"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn-text" id="pw-cancel">Avbryt</button>
+        <button type="submit" class="btn-filled" id="pw-ok">Spara krypterad</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="import-dialog" aria-labelledby="imp-title">
+    <form method="dialog">
+      <h2 id="imp-title">Ersätta all data?</h2>
+      <p id="imp-sum"></p>
+      <p class="muted" id="imp-note">All nuvarande data i appen ersätts. Du kan ångra direkt efteråt.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="cancel">Avbryt</button>
+        <button type="submit" class="btn-filled" value="ok" id="imp-ok">Ersätt</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="backup-dialog" aria-labelledby="bk-title">
+    <form method="dialog">
+      <h2 id="bk-title">Dags för backup?</h2>
+      <p id="bk-sum"></p>
+      <p class="muted">All data finns bara på den här enheten. Påminnelsen ändrar du under Inställningar → Allmänt → Data.</p>
+      <div class="dlg-actions">
+        <button type="submit" class="btn-text" value="later" id="bk-later">Inte nu</button>
+        <button type="submit" class="btn-filled" value="save" id="bk-ok">Spara backup</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="snackbar" role="status" aria-live="polite" hidden><span id="snack-text"></span><button type="button" id="snack-action"></button></div>
+  <script src="i18n.js"></script>
+  <script src="install.js" data-prefix="sb"></script>
+  <script src="i18n-en.js"></script>
+  <script src="version.js"></script>
+  <script src="backup.js"></script>
+  <script src="data/items.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -443,7 +443,7 @@ app.addEventListener('change', (ev) => {
     case 'lname': { if (!l) return; const v = cleanText(t.value, NAME_CHARS); if (v) { l.name = v; touch(l); persist(); } else t.value = l.name; return; }
     case 'lstore': { if (!l) return; if (S.state.stores.some((s) => s.id === t.value)) l.store = t.value; else delete l.store; touch(l); persist(); render(); return; }
     case 'ldate': { if (!l) return; if (validDate(t.value)) l.date = t.value; else delete l.date; touch(l); persist(); render(); return; }
-    case 'iname': { if (!it) return; const v = cleanText(t.value, NAME_CHARS); if (v && v !== it.name) { it.name = v; delete it.ref; touch(il); persist(); } else if (!v) t.value = it.name; return; }
+    case 'iname': { if (!it) return; const v = cleanText(t.value, NAME_CHARS); if (v && v !== itemName(it)) { it.name = v; delete it.ref; touch(il); persist(); } else if (!v) t.value = itemName(it); return; }   // engelskt katalognamn räknas inte som ändring
     case 'iqty': {
       if (!it) return; const raw = String(t.value).replace(/\s/g, ''), n = Number(raw.replace(',', '.'));
       if (!raw) { delete it.n; delete it.unit; } else if (!(n > 0)) { t.value = it.n ? String(it.n).replace('.', ',') : ''; return; }   // skräp → gamla värdet

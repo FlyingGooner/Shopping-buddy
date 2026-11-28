@@ -123,7 +123,7 @@ function viewItem(l) {
   return el('section', { class: 'card layer' },
     el('div', { class: 'add-top' }, el('button', { class: 'icon', 'data-act': 'iclose', 'aria-label': 'Stäng', text: '✕' }),
       el('h1', { class: 'add-title', 'data-no-tr': '', text: itemName(it) })),
-    el('label', { class: 'field' }, el('span', { text: 'Namn' }), el('input', { type: 'text', maxlength: NAME_CHARS, value: it.name, 'data-act': 'iname', autocomplete: 'off' })),
+    el('label', { class: 'field' }, el('span', { text: 'Namn' }), el('input', { type: 'text', maxlength: NAME_CHARS, value: itemName(it), 'data-act': 'iname', autocomplete: 'off' })),
     el('div', { class: 'qty-row' },
       el('label', { class: 'field' }, el('span', { text: 'Antal' }), el('input', { type: 'text', inputmode: 'decimal', maxlength: 9, value: it.n != null ? String(it.n).replace('.', ',') : '', 'data-act': 'iqty', id: 'i-qty', autocomplete: 'off' })),
       el('label', { class: 'field' }, el('span', { text: 'Enhet' }), el('select', { 'data-act': 'iunit' }, UNITS.map((u) => el('option', { value: u, selected: (it.unit || 'st') === u, text: u }))))),

@@ -1,7 +1,7 @@
 // Vy: en lista (lager ovanpå Listor/Historik). Lägg till med sökning och förslag, varor per kategori i butikens ordning,
 // avbockat längst ner. Underlager: Ändra lista, ändra vara, fråga kategori, Klar, Importera text.
 import { norm, parseEntry, storeOf, groups, search, suggestions, qtyText, catById, CATS, UNITS, TYPES, activeLists, left, listIcon, NAME_CHARS, NOTE_CHARS } from '../store.js';
-import { S, el, cur, today, dayDate, shortDate, itemName, isEn } from '../ui.js';
+import { S, el, cur, today, dayDate, shortDate, itemName, isEn, storeClass } from '../ui.js';
 
 const typeOf = (l) => storeOf(S.state, l)?.type || 'food';
 export const visibleCats = () => CATS.filter((c) => !S.state.hidden.includes(c.id));
@@ -61,9 +61,9 @@ export function viewList() {
   if (S.imp) return viewImport(l);
   const st = storeOf(S.state, l), n = l.items.length;
   const meta = [st && st.name !== l.name ? st.name : '', l.date ? dayDate(l.date) : '', l.x ? `klar ${shortDate(l.x)}` : ''].filter(Boolean).join(' · ');
-  const head = el('div', { class: 'add-top' },
+  const head = el('div', { class: 'add-top ' + storeClass(st) },
     el('button', { class: 'icon', 'data-act': 'lclose', 'aria-label': 'Stäng', text: '✕' }),
-    el('span', { class: 'list-icon', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
+    el('span', { class: 'list-icon tile', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
     el('div', { class: 'head-main' }, el('h1', { class: 'add-title', 'data-no-tr': '', text: l.name }),
       meta || n ? el('small', { class: 'muted' }, meta, n && !l.x ? el('span', {}, meta ? ' · ' : '', el('span', { class: 'nowrap left-n', text: `${left(l)} av ${n} kvar` })) : null) : null),
     l.x ? null : el('button', { class: 'link', 'data-act': 'leditopen', 'aria-pressed': String(S.ledit), text: S.ledit ? 'Klar' : 'Ändra' }));

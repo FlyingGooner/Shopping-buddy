@@ -2,7 +2,7 @@
 // Bakåt-logik i nav.js. Samma struktur som Task buddy (Stress-control/app.js). Rendering: el()/textContent – aldrig innerHTML.
 import { save, loadFailed, cleanText, parseEntry, lookup, guessCat, rememberOwn, addItem, newList, newStore, storeOf, finishList, moveItems, copyList,
   trashList, restoreList, purgeTrash, saveTemplate, applyTemplate, importLines, listText, catById, storeOrder, left, activeLists, roomFor, norm, validDate,
-  addDays, nextSaturday, TYPE_IDS, TYPES, CAT_IDS, UNITS, TRASH_DAYS, LIM, NAME_CHARS, STORE_CHARS, NOTE_CHARS, STORAGE_QUOTA, storageUsed } from './store.js';
+  addDays, nextSaturday, COLOR_IDS, TYPE_IDS, TYPES, CAT_IDS, UNITS, TRASH_DAYS, LIM, NAME_CHARS, STORE_CHARS, NOTE_CHARS, STORAGE_QUOTA, storageUsed } from './store.js';
 import { today, S, setOpen, el, cur, itemName } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
 import { viewLists, viewNewList, QUICK } from './views/lists.js';
@@ -399,6 +399,12 @@ app.addEventListener('click', (ev) => {
       s.order = [...vis, ...storeOrder(s).filter((c) => S.state.hidden.includes(c))];
       persist(); render(); document.querySelector(`[data-act="${act}"][data-id="${id}"]`)?.focus(); return;
     }
+    case 'siconpick': case 'scolor': {
+      const s = S.state.stores.find((x) => x.id === S.storeEdit); if (!s) return;
+      if (act === 'siconpick') { const v = cleanText(id, 4); if (!v) return; s.icon = v; }
+      else if (!id) delete s.color; else if (COLOR_IDS.includes(id)) s.color = id; else return;
+      persist(); render(); document.querySelector(`[data-act="${act}"][data-id="${id}"]`)?.focus(); return;
+    }
     case 'sreset': { const s = S.state.stores.find((x) => x.id === S.storeEdit); if (!s) return; withUndo('Standardordning', () => { delete s.order; }); return; }
     case 'sdel': {
       const s = S.state.stores.find((x) => x.id === S.storeEdit); if (!s) return;
@@ -560,6 +566,34 @@ app.addEventListener('change', (ev) => {
       withUndo(`${itemName(it)} togs bort`, () => { l.items = l.items.filter((x) => x !== it); touch(l); });
     }
   });
+})();
+
+/* ---------- Butik: dra kategorier i gångordningen (pilarna finns kvar som alternativ) ---------- */
+(() => {
+  let drag = null;
+  app.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest('.drag-h'); if (!h || !S.storeEdit) return;
+    const li = h.closest('.order-li'); e.preventDefault();
+    drag = { li, list: li.parentElement, id: e.pointerId, y: e.clientY };
+    li.classList.add('dragging'); try { h.setPointerCapture(e.pointerId); } catch { /* syntetisk pekare */ }
+  });
+  app.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const sibs = [...drag.list.children].filter((x) => x !== drag.li);
+    const after = sibs.find((x) => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+    if (after) { if (after !== drag.li.nextElementSibling) drag.list.insertBefore(drag.li, after); } else if (drag.list.lastElementChild !== drag.li) drag.list.append(drag.li);
+  });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null; d.li.classList.remove('dragging');
+    const s = S.state.stores.find((x) => x.id === S.storeEdit); if (!s) return;
+    const vis = [...d.list.children].map((x) => x.dataset.id).filter((c) => CAT_IDS.includes(c));
+    const old = storeOrder(s).filter((c) => !S.state.hidden.includes(c));
+    if (vis.join() === old.join()) { render(); return; }
+    s.order = [...vis, ...storeOrder(s).filter((c) => S.state.hidden.includes(c))];
+    persist(); render();
+  };
+  app.addEventListener('pointerup', end); app.addEventListener('pointercancel', end);
 })();
 
 /* ---------- Handla: svep sidledes = nästa/föregående lista (som ligorna i Football) ---------- */

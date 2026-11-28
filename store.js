@@ -19,6 +19,10 @@ export const CAT_IDS = CATS.map((c) => c.id);
 export const catById = (id) => CATS.find((c) => c.id === id) || CATS[CATS.length - 1];
 export const TYPES = { food: { name: 'Mat', icon: '🛒' }, clothes: { name: 'Kläder', icon: '👖' }, pharmacy: { name: 'Apotek', icon: '💊' }, diy: { name: 'Bygg', icon: '🔨' }, other: { name: 'Övrigt', icon: '🛍️' } };
 export const TYPE_IDS = Object.keys(TYPES);
+// Butikens egen färg (fast lista; ritas som klass c-<id>, aldrig färg från data) och ikoner att välja bland.
+export const COLORS = { green: 'Grön', blue: 'Blå', red: 'Röd', amber: 'Gul', purple: 'Lila', teal: 'Turkos', pink: 'Rosa', brown: 'Brun' };
+export const COLOR_IDS = Object.keys(COLORS);
+export const STORE_ICONS = ['🛒', '🧺', '🥖', '🥩', '🐟', '🧀', '🍷', '💊', '👕', '👖', '👟', '🔨', '🪴', '🐾', '📚', '🎁', '🏠', '🛍️'];
 // Butikstypen styr vilka kategorier som kommer först (sökning och standardordning).
 export const TYPE_CATS = {
   food: ['produce', 'bread', 'dairy', 'meat', 'deli', 'pantry', 'frozen', 'drinks', 'snacks', 'hygiene', 'cleaning', 'kids', 'pets'],
@@ -90,6 +94,7 @@ function cleanStore(s) {
   const name = cleanText(s.name, STORE_CHARS); if (!name) return null;
   const type = TYPE_IDS.includes(s.type) ? s.type : 'other';
   const out = { id: s.id, name, type, icon: cleanText(s.icon, 4) || TYPES[type].icon };
+  if (COLOR_IDS.includes(s.color)) out.color = s.color;
   if (Array.isArray(s.order)) { const o = [...new Set(s.order.filter((c) => CAT_IDS.includes(c)))]; if (o.length) out.order = o; }
   return out;
 }
@@ -481,7 +486,7 @@ export function importText(text) {
 export const EXPORT_README = 'Backup från Shopping buddy. Ändra bara inom "data". Fältbeskrivningar i "schema", ett minimalt giltigt exempel i "example". Ogiltiga delar hoppas över vid import, inget kraschar. Datum: ÅÅÅÅ-MM-DD. id: A–Z a–z 0–9 _ -, högst 40 tecken.';
 export const EXPORT_SCHEMA = {
   version: `tal, ${VERSION}`,
-  stores: `butiker: lista { id, name ≤ ${STORE_CHARS}, type: ${TYPE_IDS.join(' | ')}, icon ≤ 4 tecken, order?: [kategori-id] (gångordning) }, ≤ ${LIM.stores}`,
+  stores: `butiker: lista { id, name ≤ ${STORE_CHARS}, type: ${TYPE_IDS.join(' | ')}, icon ≤ 4 tecken, color?: ${COLOR_IDS.join(' | ')}, order?: [kategori-id] (gångordning) }, ≤ ${LIM.stores}`,
   lists: `inköpslistor: lista { id, name ≤ ${NAME_CHARS}, store?: butik-id, date?: datum, c: skapad, u: ändrad, x?: klar datum (= i Historik), items: [{ id, name ≤ ${NAME_CHARS}, cat: kategori-id, n?: antal > 0, unit?: ${UNITS.join(' | ')}, note? ≤ ${NOTE_CHARS}, done?: 1, ref?: katalog-id }] (≤ ${LIM.items}) }, ≤ ${LIM.active} aktiva och ${LIM.done} klara (äldst rensas)`,
   own: `egna varor: lista { id, name ≤ ${NAME_CHARS}, cat: kategori-id }, ≤ ${LIM.own}`,
   tpls: `mallar: lista { id, name ≤ ${NAME_CHARS}, items: [{ name, cat, n?, unit?, note? }] }, ≤ ${LIM.tpls}`,
@@ -493,7 +498,7 @@ export const EXPORT_SCHEMA = {
 };
 export const EXPORT_EXAMPLE = {
   version: VERSION,
-  stores: [{ id: 's1', name: 'Coop', type: 'food', icon: '🛒', order: ['bread', 'produce'] }],
+  stores: [{ id: 's1', name: 'Coop', type: 'food', icon: '🛒', color: 'green', order: ['bread', 'produce'] }],
   lists: [{ id: 'l1', name: 'Coop', store: 's1', date: '2026-11-29', c: '2026-11-28', u: '2026-11-28', items: [{ id: 'i1', name: 'Mjölk', cat: 'dairy', n: 2, ref: 'mjolk' }, { id: 'i2', name: 'Bröd', cat: 'bread', done: 1 }] }],
   own: [{ id: 'o1', name: 'Kardemumma hel', cat: 'pantry' }],
   tpls: [{ id: 't1', name: 'Tacokväll', items: [{ name: 'Tortillabröd', cat: 'bread' }, { name: 'Köttfärs', cat: 'meat', n: 500, unit: 'g' }] }],

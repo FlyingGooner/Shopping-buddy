@@ -266,3 +266,8 @@ T.test('Förbättring 3: ofta köpt lyfts en nivå i sökningen, cache följer l
   }
   const t0 = Date.now(); for (let i = 0; i < 200; i++) search(s, 'm' + 'jölk'.slice(0, i % 4)); T.ok(Date.now() - t0 < 1500, 'snabb');
 });
+
+T.test('Förbättring 4: butikens färg ur fast palett', () => {
+  const s = validate({ stores: [{ id: 's1', name: 'A', type: 'food', color: 'teal' }, { id: 's2', name: 'B', color: '#ff0000' }] });
+  T.eq([s.stores[0].color, s.stores[1].color], ['teal', undefined]);
+});

@@ -1,6 +1,6 @@
 // Vy: Handla – dagens eller senast öppnade lista i butiksläge: stor text, bara bocka av. Skärmen hålls tänd (app.js, Wake Lock).
 import { shopList, activeLists, left, listIcon, storeOf } from '../store.js';
-import { S, el, today } from '../ui.js';
+import { S, el, today, storeClass } from '../ui.js';
 import { itemBox } from './list.js';
 
 export function viewShop() {
@@ -11,8 +11,8 @@ export function viewShop() {
   S.shopId = l.id;
   const all = activeLists(S.state), n = l.items.length, st = storeOf(S.state, l);
   return [
-    el('div', { class: 'shop-head' },
-      el('span', { class: 'list-icon big', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
+    el('div', { class: 'shop-head ' + storeClass(st) },
+      el('span', { class: 'list-icon tile big', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
       el('div', { class: 'head-main' }, el('h1', { class: 'view-title', 'data-no-tr': '', text: l.name }),
         el('small', { class: 'muted' }, n ? el('span', { class: 'left-n', text: `${left(l)} av ${n} kvar` }) : 'Tom lista', st && st.name !== l.name ? el('span', { 'data-no-tr': '', text: ' · ' + st.name }) : null))),
     n ? el('progress', { class: 'shop-progress', max: n, value: n - left(l), 'aria-label': 'Avbockat' }) : null,

@@ -102,6 +102,17 @@ T.test('gångordning: Bröd före Frukt & grönt sorterar om listan', async () =
   await act('sopen', 's1');
   await act('sup', 'bread');
   T.eq(stored().stores[0].order.slice(0, 2), ['bread', 'produce']);
+  // Dra Mejeri (3:e) överst med handtaget, sedan tillbaka med pilarna
+  const li = q('.order-li[data-id="dairy"]'), h = li.querySelector('.drag-h'), top = q('.order-li').getBoundingClientRect();
+  const pe = (t, y) => h.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 7, clientY: y }));
+  pe('pointerdown', li.getBoundingClientRect().top + 5); pe('pointermove', top.top + 2); pe('pointerup', top.top + 2); await T.wait();
+  T.eq(stored().stores[0].order.slice(0, 3), ['dairy', 'bread', 'produce'], 'dragen');
+  await act('sdown', 'dairy'); await act('sdown', 'dairy');
+  T.eq(stored().stores[0].order.slice(0, 3), ['bread', 'produce', 'dairy'], 'pilar');
+  await act('scolor', 'teal'); await act('siconpick', '🧺');
+  T.eq([stored().stores[0].color, stored().stores[0].icon], ['teal', '🧺']);
+  await act('scolor', ''); T.eq(stored().stores[0].color, undefined, 'typens färg');
+  await act('siconpick', '🛒');
   await tab('lists');
   await act('lopen', listByName('Coop').id);
   T.eq(cats().slice(0, 2), ['Bröd', 'Frukt & grönt']);

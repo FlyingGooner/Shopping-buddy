@@ -1,6 +1,6 @@
 // Vy: Historik – klara listor, senast först, under månadsrubriker. Sök på vara. Handla igen kopierar listan.
-import { doneLists, norm, listIcon } from '../store.js';
-import { S, el, shortDate, itemName, loc } from '../ui.js';
+import { doneLists, norm, listIcon, storeOf } from '../store.js';
+import { S, el, shortDate, itemName, loc, storeClass } from '../ui.js';
 
 const month = (k) => { const d = new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, 1); const s = d.toLocaleDateString(loc(), { month: 'long', year: 'numeric' }); return s[0].toUpperCase() + s.slice(1); };
 export function historyList() {
@@ -12,9 +12,9 @@ export function historyList() {
   for (const l of ls.slice(0, S.hlimit || 100)) {
     if (l.x.slice(0, 7) !== m) { m = l.x.slice(0, 7); out.push(el('h2', { class: 'month-h', 'data-no-tr': '', text: month(m) })); }
     const hits = q ? l.items.filter((x) => norm(x.name).includes(q) || norm(itemName(x)).includes(q)) : [];
-    out.push(el('div', { class: 'hist-li' },
+    out.push(el('div', { class: 'hist-li ' + storeClass(storeOf(S.state, l)) },
       el('button', { class: 'list-row', 'data-act': 'lopen', 'data-id': l.id },
-        el('span', { class: 'list-icon', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
+        el('span', { class: 'list-icon tile', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
         el('span', { class: 'list-main' },
           el('span', { class: 'list-top' }, el('span', { class: 'list-name', 'data-no-tr': '', text: l.name }), el('span', { class: 'list-date', text: shortDate(l.x) })),
           el('small', { class: 'list-info' }, `${l.items.filter((x) => x.done).length} av ${l.items.length} köpta`,

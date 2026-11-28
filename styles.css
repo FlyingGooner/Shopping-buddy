@@ -922,3 +922,24 @@ main:has(.new-fab) { padding-bottom: 150px; }
 @keyframes sb-added { from { background: var(--primary-container); } }
 @media (prefers-reduced-motion: reduce) { .item-li.added { animation: none; } }
 .res-row:focus-visible { outline-offset: -3px; }
+/* Runda 4: butikens egen färg (fast palett), ikon- och färgväljare, dra i gångordningen */
+.c-green { --tc: #2e7d32; } .c-blue { --tc: #1565c0; } .c-red { --tc: #c62828; } .c-amber { --tc: #a86b00; }
+.c-purple { --tc: #6a4fc8; } .c-teal { --tc: #00796b; } .c-pink { --tc: #ad1457; } .c-brown { --tc: #795548; }
+@media (prefers-color-scheme: dark) {
+  .c-green { --tc: #81c784; } .c-blue { --tc: #90caf9; } .c-red { --tc: #ef9a9a; } .c-amber { --tc: #ffcc66; }
+  .c-purple { --tc: #c3b3ff; } .c-teal { --tc: #80cbc4; } .c-pink { --tc: #f48fb1; } .c-brown { --tc: #bcaaa4; }
+}
+.list-icon.tile.sm { width: 36px; height: 36px; font-size: 1.125rem; border-radius: var(--r-sm); }
+.list-icon.tile.big { width: 56px; height: 56px; font-size: 1.875rem; border-radius: var(--r-lg); }
+.add-top .list-icon.tile { width: 40px; height: 40px; font-size: 1.25rem; }
+.icon-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.icon-opt { width: 44px; height: 44px; border-radius: var(--r-md); border: 1px solid var(--outline-variant); background: none; font-size: 1.25rem; display: grid; place-items: center; }
+.icon-opt.on { background: var(--primary-container); border-color: var(--primary); border-width: 2px; }
+.icon-own { display: flex; align-items: center; gap: 6px; margin-left: 4px; }
+.icon-own .icon-in { width: 3.5em; min-height: 44px; text-align: center; }
+.color-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch { width: 44px; height: 44px; border-radius: 50%; border: 2px solid transparent; background: var(--tc); color: var(--surface); font-size: .75rem; font-weight: 700; display: grid; place-items: center; outline-offset: 2px; }
+.swatch.on { box-shadow: 0 0 0 3px var(--surface-container), 0 0 0 5px var(--on-surface); }
+.drag-h { display: grid; place-items: center; width: 32px; min-height: 44px; margin-left: -8px; color: var(--on-surface-variant); font-size: 1.25rem; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.order-li.dragging { background: var(--primary-container); color: var(--on-primary-container); box-shadow: 0 2px 8px rgba(0,0,0,.25); position: relative; z-index: 1; }
+.order-li { transition: background .15s; }

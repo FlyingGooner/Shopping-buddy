@@ -1,6 +1,6 @@
 // Vy: Inställningar – hopfällbara grupper med sektioner, som Task buddy. Butiker och varor; Allmänt: Språk, Data, appar, Hjälp.
-import { addDays, storageUsed, STORAGE_QUOTA, TRASH_DAYS, CATS, TYPES, TYPE_IDS, storeOrder, catById, norm, LIM, NAME_CHARS, STORE_CHARS } from '../store.js';
-import { S, setOpen, el, today, shortDate } from '../ui.js';
+import { COLORS, COLOR_IDS, STORE_ICONS, addDays, storageUsed, STORAGE_QUOTA, TRASH_DAYS, CATS, TYPES, TYPE_IDS, storeOrder, catById, norm, LIM, NAME_CHARS, STORE_CHARS } from '../store.js';
+import { S, setOpen, el, today, shortDate, storeClass } from '../ui.js';
 import { hasData, savedPassword } from './data.js';
 
 function helpCard() {
@@ -41,9 +41,9 @@ export function viewSettings() {
     group('shop', 'Butiker och varor', `${st.stores.length} butiker · ${st.tpls.length} mallar · ${st.own.length} egna varor`,
       sec('stores', 'Butiker', st.stores.length ? `${st.stores.length} st` : 'Inga',
         el('p', { class: 'muted small', text: 'Varje butik har en typ och sin egen gångordning – i den ordningen visas varorna i listan.' }),
-        st.stores.length ? el('ul', { class: 'edit-list' }, st.stores.map((s) => el('li', {},
+        st.stores.length ? el('ul', { class: 'edit-list' }, st.stores.map((s) => el('li', { class: storeClass(s) },
           el('button', { class: 'store-row', 'data-act': 'sopen', 'data-id': s.id },
-            el('span', { class: 'list-icon', 'aria-hidden': 'true', text: s.icon }), el('span', { class: 'list-name', 'data-no-tr': '', text: s.name }),
+            el('span', { class: 'list-icon tile sm', 'aria-hidden': 'true', text: s.icon }), el('span', { class: 'list-name', 'data-no-tr': '', text: s.name }),
             el('small', { class: 'muted', text: TYPES[s.type].name }), el('span', { class: 'chev', 'aria-hidden': 'true', text: '›' }))))) : null,
         st.stores.length < LIM.stores ? el('div', { class: 'pick-row' },
           el('input', { type: 'text', id: 's-new', maxlength: STORE_CHARS, placeholder: 'Ny butik', 'aria-label': 'Ny butik', autocomplete: 'off' }),
@@ -123,13 +123,20 @@ export function viewStore() {
   return el('section', { class: 'card layer' },
     el('div', { class: 'add-top' }, el('button', { class: 'icon', 'data-act': 'sclose', 'aria-label': 'Stäng', text: '✕' }),
       el('h1', { class: 'add-title', 'data-no-tr': '', text: s.name })),
-    el('div', { class: 'qty-row' },
-      el('label', { class: 'field grow' }, el('span', { text: 'Namn' }), el('input', { type: 'text', maxlength: STORE_CHARS, value: s.name, 'data-act': 'sname', autocomplete: 'off' })),
-      el('label', { class: 'field icon-field' }, el('span', { text: 'Ikon' }), el('input', { type: 'text', maxlength: 4, value: s.icon, 'data-act': 'sicon', autocomplete: 'off', class: 'icon-in' }))),
+    el('label', { class: 'field' }, el('span', { text: 'Namn' }), el('input', { type: 'text', maxlength: STORE_CHARS, value: s.name, 'data-act': 'sname', autocomplete: 'off' })),
     el('label', { class: 'field' }, el('span', { text: 'Typ' }), el('select', { 'data-act': 'stype' }, TYPE_IDS.map((k) => el('option', { value: k, selected: s.type === k, text: `${TYPES[k].icon} ${TYPES[k].name}` })))),
+    el('h2', { class: 'sub-h', id: 'sicon-h', text: 'Ikon' }),
+    el('div', { class: 'icon-pick', role: 'group', 'aria-labelledby': 'sicon-h' },
+      [...new Set([...STORE_ICONS, s.icon])].map((ic) => el('button', { class: 'icon-opt' + (s.icon === ic ? ' on' : ''), 'data-act': 'siconpick', 'data-id': ic, 'aria-pressed': String(s.icon === ic), 'aria-label': ic, 'data-no-tr': '', text: ic })),
+      el('label', { class: 'icon-own' }, el('span', { class: 'small', text: 'Egen' }), el('input', { type: 'text', maxlength: 4, value: STORE_ICONS.includes(s.icon) ? '' : s.icon, 'data-act': 'sicon', autocomplete: 'off', class: 'icon-in', 'aria-label': 'Egen ikon (emoji)' }))),
+    el('h2', { class: 'sub-h', id: 'scolor-h', text: 'Färg' }),
+    el('div', { class: 'color-pick', role: 'group', 'aria-labelledby': 'scolor-h' },
+      el('button', { class: 'swatch t-' + s.type + (!s.color ? ' on' : ''), 'data-act': 'scolor', 'data-id': '', 'aria-pressed': String(!s.color), 'aria-label': 'Typens färg', title: 'Typens färg' }, el('span', { 'aria-hidden': 'true', text: 'A' })),
+      COLOR_IDS.map((c) => el('button', { class: 'swatch c-' + c + (s.color === c ? ' on' : ''), 'data-act': 'scolor', 'data-id': c, 'aria-pressed': String(s.color === c), 'aria-label': COLORS[c], title: COLORS[c] }))),
     el('h2', { class: 'sub-h', text: 'Gångordning' }),
-    el('p', { class: 'muted small', text: 'Ordna kategorierna i den ordning du går genom butiken.' }),
-    el('ol', { class: 'order-list' }, order.map((c, i) => el('li', { class: 'order-li' },
+    el('p', { class: 'muted small', text: 'Dra i ⠿ eller använd pilarna för att ordna kategorierna i den ordning du går genom butiken.' }),
+    el('ol', { class: 'order-list', id: 'order-list' }, order.map((c, i) => el('li', { class: 'order-li', 'data-id': c },
+      el('span', { class: 'drag-h', 'aria-hidden': 'true', title: 'Dra', text: '⠿' }),
       el('span', { class: 'order-n', text: String(i + 1) }), el('span', { 'aria-hidden': 'true', text: catById(c).icon }), el('span', { class: 'order-name', text: catById(c).name }),
       el('button', { class: 'icon sm', 'data-act': 'sup', 'data-id': c, disabled: i === 0, 'aria-label': `Flytta upp ${catById(c).name}`, text: '↑' }),
       el('button', { class: 'icon sm', 'data-act': 'sdown', 'data-id': c, disabled: i === order.length - 1, 'aria-label': `Flytta ner ${catById(c).name}`, text: '↓' })))),

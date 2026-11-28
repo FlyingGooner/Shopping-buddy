@@ -34,6 +34,9 @@ I18N.add({
   'Inga klara listor än. När du trycker Klar i en lista hamnar den här.': 'No finished lists yet. When you tap Done in a list it ends up here.', 'Visa fler': 'Show more',
   // Inställningar
   'Butiker och varor': 'Stores and items', 'Butiker': 'Stores', 'Kategorier': 'Categories', 'Mallar': 'Templates', 'Egna varor': 'Own items', 'Papperskorg': 'Trash',
+  'Färg': 'Colour', 'Egen': 'Own', 'Egen ikon (emoji)': 'Own icon (emoji)', 'Typens färg': 'Type colour', 'Dra': 'Drag',
+  'Grön': 'Green', 'Blå': 'Blue', 'Röd': 'Red', 'Gul': 'Yellow', 'Lila': 'Purple', 'Turkos': 'Teal', 'Rosa': 'Pink', 'Brun': 'Brown',
+  'Dra i ⠿ eller använd pilarna för att ordna kategorierna i den ordning du går genom butiken.': 'Drag ⠿ or use the arrows to put the categories in the order you walk through the store.',
   'Inga': 'None', 'Alla visas': 'All shown', 'Ny butik': 'New store', 'Typ': 'Type', 'Ikon': 'Icon', 'Gångordning': 'Aisle order', 'Standardordning': 'Default order', 'Ta bort butiken': 'Delete the store',
   'Varje butik har en typ och sin egen gångordning – i den ordningen visas varorna i listan.': 'Each store has a type and its own aisle order – items in the list are shown in that order.',
   'Dölj kategorier du aldrig använder. De visas inte i sökningen eller när du väljer kategori.': 'Hide categories you never use. They are not shown in the search or when you pick a category.',

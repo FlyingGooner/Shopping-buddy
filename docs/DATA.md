@@ -10,7 +10,7 @@ Kategori-id (fast lista, ikon och namn i `CATS` i `store.js`): `produce` Frukt &
 | Nyckel | Typ | Beskrivning |
 |---|---|---|
 | `version` | tal | `1` |
-| `stores` | lista, ≤ 50 | Butiker: `{ id, name ≤ 40, type: food \| clothes \| pharmacy \| diy \| other, icon ≤ 4 tecken, order?: [kategori-id] }`. `order` = gångordning; kategorier som saknas läggs till efter typens standardordning. |
+| `stores` | lista, ≤ 50 | Butiker: `{ id, name ≤ 40, type: food \| clothes \| pharmacy \| diy \| other, icon ≤ 4 tecken, color?: green \| blue \| red \| amber \| purple \| teal \| pink \| brown, order?: [kategori-id] }`. `color` = butikens egen färg på listkorten (annars typens färg); okänd färg tas bort. `order` = gångordning; kategorier som saknas läggs till efter typens standardordning. |
 | `lists` | lista | Inköpslistor (se nedan). Högst 500 aktiva och 5 000 klara – över taket rensas de äldsta klara. |
 | `own` | lista, ≤ 2 000 | Egna varor: `{ id, name ≤ 60, cat }`. Namnet är unikt (utan hänsyn till skiftläge och accenter). Vinner över katalogen vid samma namn. |
 | `tpls` | lista, ≤ 100 | Mallar: `{ id, name ≤ 60, items: [{ name, cat, n?, unit?, note? }] (≤ 200) }`. |
@@ -44,7 +44,7 @@ Köphistoriken för förslagen räknas fram ur klara listor (avbockade varor), i
 ## Exempel
 ```json
 { "version": 1,
-  "stores": [{ "id": "s1", "name": "Coop", "type": "food", "icon": "🛒", "order": ["bread", "produce"] }],
+  "stores": [{ "id": "s1", "name": "Coop", "type": "food", "icon": "🛒", "color": "green", "order": ["bread", "produce"] }],
   "lists": [{ "id": "l1", "name": "Coop", "store": "s1", "date": "2026-11-29", "c": "2026-11-28", "u": "2026-11-28",
     "items": [{ "id": "i1", "name": "Mjölk", "cat": "dairy", "n": 2, "ref": "mjolk" }, { "id": "i2", "name": "Bröd", "cat": "bread", "done": 1 }] }],
   "own": [{ "id": "o1", "name": "Kardemumma hel", "cat": "pantry" }],

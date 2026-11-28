@@ -39,14 +39,14 @@ Inköpslistor per **tillfälle eller butik**: "Lördag – Coop" med tio matvaro
 │ Listor  Handla  Historik  Inst. │
 └──────────────────────────────┘
 ```
-1. **Listor** (startvy): aktiva listor, närmast datum först, utan datum sist. Varje rad: butikens ikon, namn, datum, "x av y kvar". Tryck = öppna listan. **+ Ny lista** öppnar ett lager: namn (förslag: senaste butikerna), butik (välj eller skapa), datum (Idag, Imorgon, Lördag, eget, inget). En lista utan namn heter som butiken.
+1. **Listor** (startvy): aktiva listor grupperade efter datum – **Idag, Imorgon, Den här veckan, Senare, Utan datum** (tomma grupper visas inte). Ingen egen kalendervy (beslut 2026-11-28). Varje rad: butikens ikon, namn, datum, "x av y kvar". Tryck = öppna listan. **+ Ny lista** öppnar ett lager: namn (förslag: senaste butikerna), butik (välj eller skapa), datum (Idag, Imorgon, Lördag, eget, inget). En lista utan namn heter som butiken.
 2. **Lista** (lager, Bakåt stänger):
    - Överst sökfältet **Lägg till vara**: skriver man "tand" kommer "Tandkräm 🪥 Hygien" direkt, sedan egna tidigare varor. Enter lägger till det man skrivit; okänd vara frågar kategori en gång (förvald gissning).
    - Under sökfältet **Förslag**: det man brukar köpa i den här butiken och inte har på listan ("Mjölk – köps varje vecka"), max 8 som chips.
    - Varorna grupperade per kategori i butikens gångordning. Tryck på raden = bocka av (flyttas ner till Avbockat, med Ångra). Tryck på antal/anteckning = ändra. Svep åt vänster = ta bort.
    - Längst ner: **Klar** (listan flyttas till Historik; ej avbockade varor kan flyttas till en ny eller annan lista), **Dela som text**, **Spara som mall**.
 3. **Handla** (genväg): den lista som har dagens datum eller senast öppnades, i butiksläge – stor text, skärmen hålls tänd (Wake Lock om det finns), bara bocka av.
-4. **Historik:** klara listor, senast först, sök på vara ("när köpte jag tandkräm?"). En gammal lista kan **handlas igen** (kopieras som ny lista).
+4. **Historik:** klara listor, senast först, under månadsrubriker ("November 2026"), sök på vara ("när köpte jag tandkräm?"). En gammal lista kan **handlas igen** (kopieras som ny lista).
 5. **Inställningar:** Butiker (namn, typ, ikon, gångordning – dra kategorierna i den ordning du går), Kategorier (dölj sådana du aldrig använder), Mallar, Egna varor (byt namn, kategori, ta bort), Allmänt (Språk, Data, Hjälp).
 
 ## Smarta förslag (lokalt, ingen AI-tjänst)

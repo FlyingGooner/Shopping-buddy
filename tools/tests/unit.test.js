@@ -250,3 +250,8 @@ T.test('Runda 6: skräpimport kastar aldrig, stora listor kapas', () => {
   T.eq(addItem(l, { name: 'en till', cat: 'other' }), null);
   T.eq(importLines(s, l, 'a\nb'), 0, 'full lista tar inte emot fler');
 });
+T.test('Runda 7: inklistrad text från anteckningsappar – kryssrutor, numrering, rubriker hoppas över', () => {
+  const r = parseLines('Inköp:\n- 2 mjölk\n☐ ost\n☑ smör\n1. kaffe\n2) te\n\n   \n✅ banan');
+  T.eq(r.map((e) => [e.name, e.done || 0]), [['Mjölk', 0], ['Ost', 0], ['Smör', 1], ['Kaffe', 0], ['Te', 0], ['Banan', 1]]);
+  T.eq(parseLines('1.5 kg potatis\nbröd').map((e) => e.name), ['Potatis', 'Bröd'], '1.5 kg är antal, ingen numrering');
+});

@@ -429,12 +429,12 @@ export function listText(list, store, catName = (c) => catById(c).name, itemName
 // Text → [{ name, n?, unit?, note?, done? }]. Har texten rader med "- ", "• ", "* ", "✓ " eller "[x] " räknas bara de som varor.
 export function parseLines(text) {
   const lines = String(text || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 400);
-  const mark = /^(?:[-•*–]|✓|✔|\[[ xX]\])\s*/;
+  const mark = /^(?:[-•*–·▪◦☐□▢☑✅]|✓|✔|\[[ xX]\]|\d{1,3}[.)](?=\s))\s*/u;   // punkter, kryssrutor och 1. 2) från anteckningsappar
   const marked = lines.some((x) => mark.test(x));
   const out = [];
   for (const line of lines) {
     if (marked && !mark.test(line)) continue;
-    const done = /^(?:✓|✔|\[[xX]\])/.test(line);
+    const done = /^(?:✓|✔|☑|✅|\[[xX]\])/u.test(line);
     const e = parseEntry(line.replace(mark, ''));
     if (!e.name) continue;
     if (done) e.done = 1;

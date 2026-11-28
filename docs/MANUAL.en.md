@@ -30,7 +30,7 @@ The in-app Help (Settings → Help and manual) is built from this file with `nod
 ## Done, share and templates
 - Tap ✓ Done when you have shopped. The list moves to History. If items are left you can move them to a new list or another active list.
 - Share as text sends the list as plain text in category order (✓ for ticked off), e.g. in a text message. Without sharing the text is copied.
-- Import text: paste a list with one item per line, and every line gets a category.
+- Import text: paste a list with one item per line, and every line gets a category. Bullets, checkboxes (☐ ☑) and numbering (1.) from notes apps are understood; checked lines become ticked off.
 - Save as template saves the list's items (e.g. Taco night). Templates are shown below the search field in every list: tap to add all its items.
 
 ## Shop

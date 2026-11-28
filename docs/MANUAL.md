@@ -30,7 +30,7 @@ Hjälp i appen (Inställningar → Hjälp och manual) byggs från den här filen
 ## Klar, dela och mallar
 - Tryck ✓ Klar när du handlat. Listan flyttas till Historik. Finns det varor kvar kan du flytta dem till en ny lista eller en annan aktiv lista.
 - Dela som text skickar listan som vanlig text i kategoriordning (✓ för avbockat), t.ex. i sms. Utan delning kopieras texten.
-- Importera text: klistra in en lista med en vara per rad, så får varje rad en kategori.
+- Importera text: klistra in en lista med en vara per rad, så får varje rad en kategori. Punkter, kryssrutor (☐ ☑) och numrering (1.) från anteckningsappar förstås; avkryssade rader blir avbockade.
 - Spara som mall sparar listans varor (t.ex. Tacokväll). Mallarna står under sökfältet i varje lista: tryck för att lägga till alla varor.
 
 ## Handla

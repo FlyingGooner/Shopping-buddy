@@ -52,10 +52,11 @@ function snackbar(text, actionText, action, ms = CONFIG.undoMs) {
   clearTimeout(snackTimer);
   if (ms) snackTimer = setTimeout(() => { bar.hidden = true; }, ms);
 }
+const undoTo = (before) => () => { S.state = JSON.parse(before); persist(); render(); };
 function withUndo(label, change) {
   const before = JSON.stringify(S.state);
   change(); persist(); render();
-  snackbar(label, 'Ångra', () => { S.state = JSON.parse(before); persist(); render(); });
+  snackbar(label, 'Ångra', undoTo(before));
 }
 
 /* ---------- Bekräfta radering (#del-dialog) ---------- */
@@ -320,7 +321,7 @@ app.addEventListener('click', (ev) => {
       const n = to ? moveItems(l, to, rest) : 0;
       if (to) touch(to);
       S.finish = false; S.open = null; S.ledit = false; persist(); render();
-      snackbar(to ? `${listName(l)} klar – ${n} varor flyttade till ${to.name}` : `${listName(l)} klar – finns i Historik`, 'Ångra', () => { S.state = JSON.parse(before); persist(); render(); });
+      snackbar(to ? `${listName(l)} klar – ${n} varor flyttade till ${to.name}` : `${listName(l)} klar – finns i Historik`, 'Ångra', undoTo(before));
       return;
     }
     case 'lshare': if (!l) return; share(listText(l, storeOf(S.state, l), (c) => self.I18N.tr(catById(c).name), itemName), l.name); return;
@@ -331,14 +332,14 @@ app.addEventListener('click', (ev) => {
       const before = JSON.stringify(S.state), n = importLines(S.state, l, txt);
       if (!n) { document.getElementById('imp-text')?.focus(); return; }
       touch(l); S.imp = false; persist(); render();
-      snackbar(`${n} varor tillagda`, 'Ångra', () => { S.state = JSON.parse(before); persist(); render(); }); return;
+      snackbar(`${n} varor tillagda`, 'Ångra', undoTo(before)); return;
     }
     case 'tplsave': {
       if (!l) return;
       const before = JSON.stringify(S.state), r = saveTemplate(S.state, l, l.name);
       if (!r) { snackbar(`Högst ${LIM.tpls} mallar`, null, null, 3000); return; }
       persist();
-      snackbar(r.replaced ? `Mallen ${r.tpl.name} uppdaterad` : `Sparad som mall: ${r.tpl.name}`, 'Ångra', () => { S.state = JSON.parse(before); persist(); render(); });
+      snackbar(r.replaced ? `Mallen ${r.tpl.name} uppdaterad` : `Sparad som mall: ${r.tpl.name}`, 'Ångra', undoTo(before));
       render(); return;
     }
     // Historik och Handla
@@ -459,7 +460,7 @@ app.addEventListener('change', (ev) => {
       const to = t.value === '+' ? newList(S.state, { name: 'Inköpslista' }, today()) : activeLists(S.state).find((x) => x.id === t.value);
       if (!to) { t.value = ''; return; }
       moveItems(il, to, [it]); touch(il); touch(to); S.item = null; persist(); render();
-      snackbar(`${itemName(it)} flyttad till ${to.name}`, 'Ångra', () => { S.state = JSON.parse(before); persist(); render(); }); return;
+      snackbar(`${itemName(it)} flyttad till ${to.name}`, 'Ångra', undoTo(before)); return;
     }
     case 'selmove': {
       if (!l || !S.sel?.length || !t.value) return;
@@ -468,7 +469,7 @@ app.addEventListener('change', (ev) => {
       if (!to) { t.value = ''; snackbar(`Högst ${LIM.active} aktiva listor`, null, null, 3000); return; }
       const n = moveItems(l, to, l.items.filter((x) => ids.has(x.id)));
       touch(l); touch(to); S.sel = null; persist(); render();
-      snackbar(`${n} varor flyttade till ${to.name}`, 'Ångra', () => { S.state = JSON.parse(before); persist(); render(); }); return;
+      snackbar(`${n} varor flyttade till ${to.name}`, 'Ångra', undoTo(before)); return;
     }
     case 'sname': case 'stype': case 'sicon': {
       const s = S.state.stores.find((x) => x.id === S.storeEdit); if (!s) return;

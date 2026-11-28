@@ -10,6 +10,7 @@ The in-app Help (Settings → Help and manual) is built from this file with `nod
 ## Lists
 - The Lists tab shows active lists grouped by date: Today, Tomorrow, This week, Later and No date. Lists with a past date are under Today with a red date.
 - Each row shows the store's icon, the name, the date and how many items are left. The edge on the left has the colour of the store type.
+- + New list is at the bottom right. With no lists you can start with a quick start (Weekly shop, Pharmacy, Clothes) or a template.
 - Tap a list to open it. Change name, store and date with Edit at the top right; there you can also untick all items (to shop the same list again), remove the ticked ones or delete the list. Select several items: tap the items, then move them to another list or remove them all at once (Undo is available).
 
 ## Items

@@ -5,7 +5,7 @@ import { save, loadFailed, cleanText, parseEntry, lookup, guessCat, rememberOwn,
   addDays, nextSaturday, TYPE_IDS, TYPES, CAT_IDS, UNITS, TRASH_DAYS, LIM, NAME_CHARS, STORE_CHARS, NOTE_CHARS, STORAGE_QUOTA, storageUsed } from './store.js';
 import { today, S, setOpen, el, cur, itemName } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
-import { viewLists, viewNewList } from './views/lists.js';
+import { viewLists, viewNewList, QUICK } from './views/lists.js';
 import { viewList, addResults, results, suggest } from './views/list.js';
 import { viewShop } from './views/shop.js';
 import { viewHistory, historyList } from './views/history.js';
@@ -226,6 +226,14 @@ app.addEventListener('click', (ev) => {
       if (!roomFor(S.state)) { snackbar(`Högst ${LIM.active} aktiva listor – markera några som klara först.`, null, null, 4000); return; }
       S.newList = { name: '', store: '', dateMode: 'none', date: '' }; render(); scrollTo(0, 0); return;
     case 'nlclose': S.newList = null; break;
+    case 'nlquick': case 'nltpl': {   // tomläget: skapa en lista direkt (snabbstart eller mall)
+      const tp = act === 'nltpl' ? S.state.tpls.find((x) => x.id === id) : null, q = QUICK.find((x) => x[1] === id);
+      if (!tp && !q) return;
+      const st = q ? S.state.stores.find((x) => x.type === id) : null;
+      const nl = newList(S.state, { name: tp ? tp.name : self.I18N.tr(q[0]), store: st?.id }, today()); if (!nl) return;
+      if (tp) applyTemplate(nl, tp);
+      S.state.last = nl.id; persist(); openList(nl.id); focusAdd(); return;
+    }
     case 'nlstore': if (!S.newList) return; S.newList.store = id; S.newList.newStore = null; break;
     case 'nlnewstore': if (!S.newList) return; S.newList.store = ''; S.newList.newStore = { name: '', type: 'food' }; render(); document.getElementById('nl-store')?.focus(); return;
     case 'nldate': if (!S.newList) return; S.newList.dateMode = id; break;
@@ -436,7 +444,12 @@ app.addEventListener('change', (ev) => {
     case 'lstore': { if (!l) return; if (S.state.stores.some((s) => s.id === t.value)) l.store = t.value; else delete l.store; touch(l); persist(); render(); return; }
     case 'ldate': { if (!l) return; if (validDate(t.value)) l.date = t.value; else delete l.date; touch(l); persist(); render(); return; }
     case 'iname': { if (!it) return; const v = cleanText(t.value, NAME_CHARS); if (v && v !== it.name) { it.name = v; delete it.ref; touch(il); persist(); } else if (!v) t.value = it.name; return; }
-    case 'iqty': { if (!it) return; const n = Number(String(t.value).replace(/\s/g, '').replace(',', '.')); if (t.value === '' || !(n > 0)) { delete it.n; delete it.unit; } else it.n = Math.min(100000, Math.round(n * 1000) / 1000); t.value = it.n ? String(it.n).replace('.', ',') : ''; touch(il); persist(); return; }
+    case 'iqty': {
+      if (!it) return; const raw = String(t.value).replace(/\s/g, ''), n = Number(raw.replace(',', '.'));
+      if (!raw) { delete it.n; delete it.unit; } else if (!(n > 0)) { t.value = it.n ? String(it.n).replace('.', ',') : ''; return; }   // skräp → gamla värdet
+      else it.n = Math.min(100000, Math.round(n * 1000) / 1000);
+      t.value = it.n ? String(it.n).replace('.', ',') : ''; touch(il); persist(); return;
+    }
     case 'iunit': { if (!it || !UNITS.includes(t.value)) return; if (t.value === 'st') delete it.unit; else { it.unit = t.value; it.n ||= 1; } touch(il); persist(); render(); return; }
     case 'inote': { if (!it) return; const v = cleanText(t.value, NOTE_CHARS); if (v) it.note = v; else delete it.note; touch(il); persist(); return; }
     case 'icat': { if (!it || !CAT_IDS.includes(t.value)) return; it.cat = t.value; rememberOwn(S.state, it.name, t.value); touch(il); persist(); return; }

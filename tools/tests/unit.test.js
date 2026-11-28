@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { defaults, validate, parseEntry, qtyText, search, lookup, guessCat, rememberOwn, addItem, newList, newStore, groups, storeOrder, moveCat, dateGroups,
   shopList, finishList, moveItems, copyList, trashList, restoreList, purgeTrash, saveTemplate, applyTemplate, usualItems, paceItems, forgottenItems, suggestions,
-  listText, parseLines, boughtCount, importLines, exportText, importText, nextSaturday, catalogue, CAT_IDS, LIM, VERSION } from '../../store.js';
+  listText, parseLines, boughtCount, addDays, validDate, cleanText, importLines, exportText, importText, nextSaturday, catalogue, CAT_IDS, LIM, VERSION } from '../../store.js';
 
 globalThis.self = globalThis;
 vm.runInThisContext(readFileSync(new URL('../../data/items.js', import.meta.url), 'utf8'));
@@ -208,4 +208,45 @@ T.test('Runda 2: sökning – lika bra träffar sorteras efter hur ofta varan k�
   const pick = a.find((n, i) => i > 0 && search(s, 'ost', 'food', 8)[i].s === search(s, 'ost', 'food', 8)[0].s);
   if (pick) { doneList(s, '', '2026-11-01', [pick]); doneList(s, '', '2026-11-02', [pick]); T.eq(search(s, 'ost', 'food', 8)[0].name, pick); }
   T.eq(boughtCount(s).get(pick ? pick.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : 'x') || 0, pick ? 2 : 0);
+});
+
+/* ---------- Runda 6: kantfall ---------- */
+T.test('Runda 6: datum runt årsskiftet och sommartid', () => {
+  T.eq(addDays('2026-12-31', 1), '2027-01-01');
+  T.eq(addDays('2027-03-27', 1), '2027-03-28'); T.eq(addDays('2027-03-28', 1), '2027-03-29');   // sommartid
+  T.eq(addDays('2026-10-24', 1), '2026-10-25'); T.eq(addDays('2026-10-25', 1), '2026-10-26');   // vintertid
+  T.eq(nextSaturday('2026-12-28'), '2027-01-02');
+  T.eq(nextSaturday('2027-01-02'), '2027-01-02');
+  T.eq([validDate('2027-02-29'), validDate('2028-02-29'), validDate('2026-13-01'), validDate('x')], [false, true, false, false]);
+  const s = defaults(); const a = newList(s, { name: 'Nyår', date: '2027-01-01' }, '2026-12-31');
+  T.eq(dateGroups(s, '2026-12-31').map((g) => g.id), ['tomorrow']); T.ok(a);
+  T.eq(dateGroups(s, '2026-12-28').map((g) => g.id), ['week'], 'måndag 28/12 → söndag 3/1 är samma vecka');
+});
+T.test('Runda 6: långa namn, emoji och höger-till-vänster', () => {
+  const t = cleanText('a' + '🍕'.repeat(40), 60);
+  T.ok(!/[\uD800-\uDBFF]$/.test(t), 'ingen halv emoji i slutet');
+  T.ok(cleanText('a‮bc') === 'a bc', 'riktningstecken tas bort');
+  const s = defaults(), l = newList(s, { name: 'x'.repeat(500) }, T0);
+  T.eq(l.name.length, 60);
+  T.eq(addItem(l, { name: 'שלום 🍞', cat: 'bread' }).item.name, 'שלום 🍞');
+  T.eq(parseEntry('2 🍌').n, 2);
+});
+T.test('Runda 6: dubbletter – samma namn med olika skiftläge/accent slås ihop', () => {
+  const s = defaults(), l = newList(s, {}, T0);
+  addItem(l, { name: 'Mjölk', cat: 'dairy' }); addItem(l, { name: 'MJÖLK', cat: 'dairy' }); addItem(l, { name: ' mjölk ', cat: 'dairy' });
+  T.eq(l.items.length, 1); T.eq(l.items[0].n, 3);
+  const a = newList(s, { name: 'Coop' }, T0), b = newList(s, { name: 'Coop' }, T0);
+  T.ok(a && b && a.id !== b.id, 'två listor får heta samma');
+});
+T.test('Runda 6: skräpimport kastar aldrig, stora listor kapas', () => {
+  for (const junk of ['', 'null', '[]', '{"app":"shopping-buddy","format":1,"data":[]}', '{"app":"shopping-buddy","format":1,"data":{"lists":[{"id":1,"items":"x"}]}}', '﻿{}', '{"app":"x"}']) {
+    const r = importText(junk); T.ok(r && (r.error || r.data), junk);
+  }
+  const items = Array.from({ length: 1000 }, (_, i) => ({ id: 'i' + i, name: 'Vara ' + i, cat: 'other' }));
+  const v = validate({ lists: [{ id: 'l', name: 'Stor', c: T0, u: T0, items }] });
+  T.ok(v.lists[0].items.length <= LIM.items, 'högst ' + LIM.items);
+  const s = defaults(), l = newList(s, {}, T0);
+  for (let i = 0; i < LIM.items; i++) addItem(l, { name: 'v' + i, cat: 'other' });
+  T.eq(addItem(l, { name: 'en till', cat: 'other' }), null);
+  T.eq(importLines(s, l, 'a\nb'), 0, 'full lista tar inte emot fler');
 });

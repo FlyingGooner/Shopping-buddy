@@ -35,7 +35,7 @@ const okId = (v) => typeof v === 'string' && ID_RE.test(v) && !BAD_KEYS.has(v);
 export const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 export function cleanText(v, max = 60) {
   if (typeof v !== 'string') return '';
-  return v.replace(/[\u0000-\u001f\u007f-\u009f‎‏‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+  return v.replace(/[\u0000-\u001f\u007f-\u009f‎‏‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).replace(/[\uD800-\uDBFF]$/, '').trim();   // aldrig en halv emoji
 }
 const p2 = (n) => String(n).padStart(2, '0');
 export const dateKey = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;

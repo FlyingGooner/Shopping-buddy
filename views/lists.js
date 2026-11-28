@@ -15,15 +15,27 @@ export function listRow(l, act = 'lopen') {
           names ? el('span', { class: 'list-names', 'data-no-tr': '', text: ' · ' + names }) : null))));
 }
 
+// Snabbstarter i tomläget: namn + butikstyp (en butik av den typen väljs om den finns).
+export const QUICK = [['Veckohandling', 'food', '🛒'], ['Apotek', 'pharmacy', '💊'], ['Kläder', 'clothes', '👕']];
 export function viewLists() {
   const g = dateGroups(S.state, today());
+  if (!g.length) return [
+    el('h1', { class: 'view-title', text: 'Listor' }),
+    el('section', { class: 'card empty empty-start' },
+      el('div', { class: 'empty-icon', 'aria-hidden': 'true', text: '🛒' }),
+      el('h2', { class: 'empty-title', text: 'Inga listor än' }),
+      el('p', { class: 'muted', text: 'Gör en lista för ett tillfälle eller en butik. Varorna sorteras i butikens gångordning.' }),
+      el('h3', { class: 'sub-h', text: 'Snabbstart' }),
+      el('div', { class: 'chips quick-chips' }, QUICK.map(([name, type, icon]) => el('button', { class: 'chip', 'data-act': 'nlquick', 'data-id': type },
+        el('span', { 'aria-hidden': 'true', text: icon + ' ' }), el('span', { text: name })))),
+      S.state.tpls.length ? [el('h3', { class: 'sub-h', text: 'Från mall' }),
+        el('div', { class: 'chips' }, S.state.tpls.slice(0, 6).map((t) => el('button', { class: 'chip', 'data-act': 'nltpl', 'data-id': t.id, 'data-no-tr': '', text: t.name })))] : null,
+      el('button', { class: 'primary empty-new', 'data-act': 'nlopen', text: '+ Ny lista' })),
+  ];
   return [
-    el('div', { class: 'view-head' }, el('h1', { class: 'view-title', text: 'Listor' }),
-      el('button', { class: 'btn-filled fab', 'data-act': 'nlopen', text: '+ Ny lista' })),
-    g.length ? g.map((x) => el('section', { class: 'group' }, el('h2', { text: x.name }), el('ul', { class: 'lists' }, x.lists.map((l) => listRow(l)))))
-      : el('section', { class: 'card empty' },
-        el('p', { text: 'Inga listor än.' }),
-        el('p', { class: 'muted', text: 'Tryck + Ny lista, välj butik och datum och lägg till varor. Varorna sorteras i butikens gångordning.' })),
+    el('h1', { class: 'view-title', text: 'Listor' }),
+    g.map((x) => el('section', { class: 'group' }, el('h2', { text: x.name }), el('ul', { class: 'lists' }, x.lists.map((l) => listRow(l))))),
+    el('button', { class: 'primary new-fab', 'data-act': 'nlopen', text: '+ Ny lista' }),
   ];
 }
 

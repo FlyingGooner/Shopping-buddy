@@ -221,6 +221,7 @@ T.test('Runda 3: antal med decimalkomma', async () => {
   const id = listByName('Coop').items[0].id; await act('iedit', id);
   change(q('#i-qty'), '1,5'); await T.wait();
   T.eq(listByName('Coop').items[0].n, 1.5); T.eq(q('#i-qty').value, '1,5');
+  change(q('#i-qty'), 'abc'); await T.wait(); T.eq([listByName('Coop').items[0].n, q('#i-qty').value], [1.5, '1,5'], 'skräp ger gamla värdet');
   await act('iclose'); await act('lclose');
 });
 T.test('Runda 4: Handla – svep byter lista, framstegsstapel', async () => {
@@ -239,6 +240,17 @@ T.test('Runda 4: Handla – svep byter lista, framstegsstapel', async () => {
   }
   const p = q('.shop-progress'); if (p) T.ok(p.max >= p.value, 'progress');
   await tab('lists');
+});
+T.test('Listor: + Ny lista flyter ovanför menyn; tomläget har snabbstarter', async () => {
+  await tab('lists');
+  const fab = q('.new-fab'); T.ok(fab && getComputedStyle(fab).position === 'fixed', 'flytande knapp');
+  T.ok(fab.getBoundingClientRect().bottom <= q('.tabbar').getBoundingClientRect().top, 'ovanför menyn');
+  for (let i = 0; i < 50 && q('.list-li [data-act="lopen"]'); i++) { q('.list-li [data-act="lopen"]').click(); await T.wait(); await act('leditopen'); await act('ldel'); }
+  T.ok(!q('.new-fab') && q('.empty-start'), 'tomläge utan flytande knapp');
+  T.eq(qa('.quick-chips .chip').length, 3);
+  await act('nlquick', 'food');
+  T.ok(q('.list-view') && listByName('Veckohandling')?.store === 's1', 'lista med matbutiken');
+  await act('lclose');
 });
 T.test('export → import ger samma data; ogiltig data hoppas över', async () => {
   await tab('settings'); const data = stored();

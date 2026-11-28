@@ -410,7 +410,7 @@ export function paceItems(state, list, today) {
   for (const { it, d } of days.values()) {
     if (d.size < 3) continue;
     const ds = [...d].sort(), avg = daysBetween(ds[0], ds[ds.length - 1]) / (ds.length - 1), since = daysBetween(ds[ds.length - 1], today);
-    if (avg >= 1 && since > avg) out.push({ name: it.name, cat: it.cat, ref: it.ref, kind: 'pace', every: Math.round(avg), late: since - avg });
+    if (avg >= 1 && since > avg) out.push({ name: it.name, cat: it.cat, ref: it.ref, kind: 'pace', every: Math.round(avg), since, late: since - avg });
   }
   return out.sort((a, b) => b.late - a.late);
 }
@@ -418,6 +418,21 @@ export function paceItems(state, list, today) {
 export function forgottenItems(state, list) {
   const prev = doneLists(state).find((l) => l.id !== list.id && (list.store ? l.store === list.store : true));
   return prev ? prev.items.filter((x) => !x.done).map((x) => ({ name: x.name, cat: x.cat, ref: x.ref, n: x.n, unit: x.unit, note: x.note, kind: 'forgot' })) : [];
+}
+// Färdiga startmallar (katalogvaror, svenska namn). Läggs till som vanliga varor; finns i alla språk via katalogen.
+export const STARTERS = [
+  { id: 'basic', name: 'Basvaror', icon: '🥛', items: ['Mjölk', 'Bröd', 'Smör', 'Ägg', 'Ost', 'Bananer', 'Kaffe'] },
+  { id: 'taco', name: 'Tacokväll', icon: '🌮', items: ['Tortillabröd', 'Köttfärs', 'Tacokrydda', 'Tacosås', 'Gurka', 'Tomater', 'Riven ost', 'Gräddfil'] },
+  { id: 'pasta', name: 'Pastamiddag', icon: '🍝', items: ['Pasta', 'Krossade tomater', 'Lök', 'Vitlök', 'Köttfärs', 'Parmesan'] },
+  { id: 'breakfast', name: 'Frukost', icon: '🥣', items: ['Havregryn', 'Mjölk', 'Yoghurt', 'Bröd', 'Juice', 'Ägg'] },
+  { id: 'clean', name: 'Städ och tvätt', icon: '🧽', items: ['Diskmedel', 'Tvättmedel', 'Toalettpapper', 'Hushållspapper', 'Soppåsar'] },
+  { id: 'care', name: 'Hygien och apotek', icon: '🪥', items: ['Tandkräm', 'Tandborste', 'Schampo', 'Deodorant', 'Plåster', 'Värktabletter'] },
+];
+export function applyStarter(state, list, id) {
+  const st = STARTERS.find((x) => x.id === id); if (!st) return 0;
+  let n = 0;
+  for (const name of st.items) { const f = lookup(state, name) || { name, cat: 'other' }; if (list.items.some((x) => !x.done && norm(x.name) === norm(f.name))) continue; if (addItem(list, { name: f.name, cat: f.cat, ref: f.ref })) n++; }
+  return n;
 }
 export function suggestions(state, list, today, max = 8) {
   const on = new Set(list.items.filter((x) => !x.done).map((x) => norm(x.name))), hidden = new Set(state.hidden), out = [];

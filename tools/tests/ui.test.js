@@ -26,6 +26,7 @@ T.test('ny lista: Coop, idag – varor hamnar i rätt kategori och ordning', asy
   await act('nlopen');
   await act('nlstore', 's1'); await act('nldate', 'today'); await act('nlcreate');
   T.ok(q('.list-view') && q('#add-q'), 'listan öppen');
+  T.ok(qa('[data-act="starter"]').length === 6, 'startmallar i tom lista');
   for (const t of ['2 mjölk', 'bröd', 'tandkräm', 'bananer']) await type(t);
   T.eq(cats(), ['Frukt & grönt', 'Bröd', 'Mejeri', 'Hygien']);
   T.eq(itemNames(), ['Bananer', 'Bröd', '2 Mjölk', 'Tandkräm']);
@@ -299,4 +300,14 @@ T.test('export → import ger samma data; ogiltig data hoppas över', async () =
   q('#imp-ok').click(); q('#import-dialog').close(); await T.wait();
   const canon = (v) => (Array.isArray(v) ? v.map(canon).sort((a, b) => String(a?.id ?? '').localeCompare(String(b?.id ?? ''))) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).sort().map(([k, x]) => [k, k === 'order' || k === 'items' ? x.map(canon) : canon(x)])) : v);
   T.eq(canon(stored()), canon(data));
+});
+
+T.test('Förbättring 6: startmall i en ny lista, Ångra', async () => {
+  await tab('lists'); await act('nlopen'); await act('nlcreate');
+  await act('starter', 'breakfast');
+  T.eq(stored().lists.find((l) => l.id === stored().last).items.length, 6);
+  T.ok(!q('[data-act="starter"]'), 'mallarna försvinner när listan har varor');
+  q('#snack-action').click(); await T.wait();
+  T.eq(stored().lists.find((l) => l.id === stored().last).items.length, 0, 'Ångra');
+  await act('lclose');
 });

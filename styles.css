@@ -962,3 +962,12 @@ main:has(.new-fab) { padding-bottom: 150px; }
 .shop-done p { margin: 0 0 10px; }
 .shop-done .pill { min-width: 220px; }
 @media (prefers-reduced-motion: reduce) { .shop-done .done-icon { animation: none; } }
+/* Runda 6: förslag med förklaring, startmallar */
+.sugg-why > summary { display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer; min-height: 44px; margin-top: 8px; }
+.sugg-why > summary::-webkit-details-marker { display: none; }
+.sugg-why > summary .sub-h { margin: 0; }
+.why-link { color: var(--primary); font-size: .875rem; font-weight: 500; padding: 0 4px; }
+.sugg-why[open] .why-link::after { content: " ✕"; }
+.sugg-why p { margin: 0 0 8px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface); }
+.starter .why { margin-left: 4px; font-size: .75rem; color: var(--on-surface-variant); }
+.starters .chips { margin-top: 0; }

@@ -18,7 +18,7 @@ The in-app Help (Settings → Help and manual) is built from this file with `nod
 - Tap ⋯ (or press and hold the item) to change name, quantity, unit, note or category, move the item to another list or remove it. Swipe left on an item to remove it.
 - Type and press Enter: a known item is added as it is, otherwise the best match. The field stays so you can type the next item right away. Arrow down goes to the matches, Escape clears the field.
 - Adding something that is already on the list increases the quantity instead.
-- An empty list shows ready-made starter templates (Staples, Taco night, Pasta dinner, Breakfast, Cleaning and laundry, Toiletries and pharmacy).
+- There are no ready-made templates – save your own shops as templates (see Done, share and templates).
 - An item that is not in the catalogue asks for a category once (with a guess preselected). The app then remembers it under Own items.
 - In a clothes store, clothes and shoes come first in the search; in a food store, groceries. What you usually buy comes before other equally good matches. An item already on the list is marked “in the list”, and last there is always Add “what you typed”.
 

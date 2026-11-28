@@ -2,7 +2,7 @@
 // Bakåt-logik i nav.js. Samma struktur som Task buddy (Stress-control/app.js). Rendering: el()/textContent – aldrig innerHTML.
 import { save, loadFailed, cleanText, parseEntry, lookup, guessCat, rememberOwn, addItem, newList, newStore, storeOf, finishList, moveItems, copyList,
   trashList, restoreList, purgeTrash, saveTemplate, applyTemplate, importLines, listText, catById, storeOrder, left, activeLists, roomFor, norm, validDate,
-  addDays, nextSaturday, STARTERS, applyStarter, COLOR_IDS, TYPE_IDS, TYPES, CAT_IDS, UNITS, TRASH_DAYS, LIM, NAME_CHARS, STORE_CHARS, NOTE_CHARS, STORAGE_QUOTA, storageUsed } from './store.js';
+  addDays, nextSaturday, COLOR_IDS, TYPE_IDS, TYPES, CAT_IDS, UNITS, TRASH_DAYS, LIM, NAME_CHARS, STORE_CHARS, NOTE_CHARS, STORAGE_QUOTA, storageUsed } from './store.js';
 import { today, S, setOpen, el, cur, itemName } from './ui.js';
 import { qrMatrix } from './qr.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
@@ -323,11 +323,6 @@ app.addEventListener('click', async (ev) => {
       addEntry(a.entry, { name: a.entry.name, cat: id }); return;
     }
     case 'askclose': S.ask = null; break;
-    case 'starter': {
-      if (!l) return; const st = STARTERS.find((x) => x.id === id); if (!st) return;
-      const before = JSON.stringify(S.state), n = applyStarter(S.state, l, id); touch(l); persist(); render();
-      snackbar(`${self.I18N.tr(st.name)}: ${n} varor tillagda`, 'Ångra', undoTo(before)); return;
-    }
     case 'tplapply': {
       const tp = S.state.tpls.find((x) => x.id === id); if (!tp || !l) return;
       let n = 0; withUndo('', () => { n = applyTemplate(l, tp); touch(l); });

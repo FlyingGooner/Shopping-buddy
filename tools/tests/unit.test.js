@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { defaults, validate, parseEntry, qtyText, search, lookup, guessCat, rememberOwn, addItem, newList, newStore, groups, storeOrder, moveCat, dateGroups,
   shopList, finishList, moveItems, copyList, trashList, restoreList, purgeTrash, saveTemplate, applyTemplate, usualItems, paceItems, forgottenItems, suggestions,
-  listText, parseLines, boughtCount, STARTERS, applyStarter, historyStats, addDays, validDate, cleanText, importLines, exportText, importText, nextSaturday, catalogue, CAT_IDS, LIM, VERSION } from '../../store.js';
+  listText, parseLines, boughtCount, historyStats, addDays, validDate, cleanText, importLines, exportText, importText, nextSaturday, catalogue, CAT_IDS, LIM, VERSION } from '../../store.js';
 
 globalThis.self = globalThis;
 vm.runInThisContext(readFileSync(new URL('../../data/items.js', import.meta.url), 'utf8'));
@@ -272,13 +272,6 @@ T.test('Förbättring 4: butikens färg ur fast palett', () => {
   T.eq([s.stores[0].color, s.stores[1].color], ['teal', undefined]);
 });
 
-T.test('Förbättring 6: startmallar – alla varor finns i katalogen, inga dubbletter', () => {
-  for (const st of STARTERS) for (const n of st.items) T.ok(lookup(defaults(), n)?.ref, n);
-  const s = defaults(); s.lists.push({ id: 'l1', name: 'A', c: T0, u: T0, items: [] });
-  T.eq(applyStarter(s, s.lists[0], 'taco'), 8);
-  T.eq(applyStarter(s, s.lists[0], 'taco'), 0, 'redan i listan');
-  T.eq(s.lists[0].items.find((x) => x.name === 'Köttfärs').cat, 'meat');
-});
 
 T.test('Förbättring 7: statistik – mest köpt, per butik, per månad', () => {
   const s = defaults(); s.stores.push({ id: 's1', name: 'Coop', type: 'food', icon: '🛒' });

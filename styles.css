@@ -969,8 +969,6 @@ main:has(.new-fab) { padding-bottom: 150px; }
 .why-link { color: var(--primary-text, var(--primary)); font-size: .875rem; font-weight: 500; padding: 0 4px; }
 .sugg-why[open] .why-link::after { content: " ✕"; }
 .sugg-why p { margin: 0 0 8px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface); }
-.starter .why { margin-left: 4px; font-size: .75rem; color: var(--on-surface-variant); }
-.starters .chips { margin-top: 0; }
 /* Runda 7: statistik i Historik (SVG utan style-attribut; färger via klasser) */
 .stats { padding: 4px 16px 16px; margin-bottom: 12px; }
 .stats-sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; list-style: none; cursor: pointer; }

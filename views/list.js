@@ -1,6 +1,6 @@
 // Vy: en lista (lager ovanpå Listor/Historik). Lägg till med sökning och förslag, varor per kategori i butikens ordning,
 // avbockat längst ner. Underlager: Ändra lista, ändra vara, fråga kategori, Klar, Importera text.
-import { STARTERS, norm, parseEntry, storeOf, groups, search, suggestions, qtyText, catById, CATS, UNITS, TYPES, activeLists, left, listIcon, NAME_CHARS, NOTE_CHARS } from '../store.js';
+import { norm, parseEntry, storeOf, groups, search, suggestions, qtyText, catById, CATS, UNITS, TYPES, activeLists, left, listIcon, NAME_CHARS, NOTE_CHARS } from '../store.js';
 import { S, el, cur, today, dayDate, shortDate, itemName, isEn, storeClass } from '../ui.js';
 
 const typeOf = (l) => storeOf(S.state, l)?.type || 'food';
@@ -81,7 +81,7 @@ export function viewList() {
     el('div', { id: 'sugg' }, suggBox()),
     S.state.tpls.length ? el('div', { class: 'chips tpl-chips' }, el('span', { class: 'muted small', text: 'Från mall:' }),
       S.state.tpls.map((t) => el('button', { class: 'chip', 'data-act': 'tplapply', 'data-id': t.id, 'data-no-tr': '', text: t.name }))) : null,
-    n ? itemBox(l) : [el('p', { class: 'muted empty-hint', text: 'Skriv en vara ovan, t.ex. 2 mjölk, 500 g köttfärs eller jeans strl 32.' }), starters()],
+    n ? itemBox(l) : [el('p', { class: 'muted empty-hint', text: 'Skriv en vara ovan, t.ex. 2 mjölk, 500 g köttfärs eller jeans strl 32.' })] /* 2026-11-28: inga färdiga mallar – bara egna (Spara som mall) */,
     el('div', { class: 'list-actions' },
       el('button', { class: 'btn-filled pill', 'data-act': 'lfinish', text: '✓ Klar' }),
       el('button', { class: 'btn-tonal pill', 'data-act': 'lshare', disabled: !n, text: 'Dela som text' }),
@@ -98,10 +98,6 @@ export function suggBox() {
       el('span', { 'data-no-tr': '', text: '+ ' + itemName(s) }), el('small', { class: 'why', text: suggWhy(s) }))))) : null;
 }
 export const suggWhy = (s) => (s.kind === 'forgot' ? 'ej avbockad sist' : s.kind === 'usual' ? `${s.times} av ${s.of} senaste` : `var ${s.every}:e dag · ${s.since} d sedan`);
-// Startmallar för en tom lista.
-const starters = () => el('div', { class: 'starters' }, el('h2', { class: 'sub-h', text: 'Kom igång med en färdig mall' }),
-  el('div', { class: 'chips' }, STARTERS.map((t) => el('button', { class: 'chip starter', 'data-act': 'starter', 'data-id': t.id },
-    el('span', { 'aria-hidden': 'true', text: t.icon + ' ' }), el('span', { text: t.name }), el('small', { class: 'why', 'data-no-tr': '', text: ' ' + t.items.length })))));
 
 // Markeringsläget (som Budget buddy): tryck för att markera, sedan Flytta eller Ta bort för alla på en gång.
 function selBar(l) {

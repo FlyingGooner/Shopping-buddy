@@ -62,7 +62,7 @@ export function viewList() {
     el('button', { class: 'icon', 'data-act': 'lclose', 'aria-label': 'Stäng', text: '✕' }),
     el('span', { class: 'list-icon', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
     el('div', { class: 'head-main' }, el('h1', { class: 'add-title', 'data-no-tr': '', text: l.name }),
-      meta || n ? el('small', { class: 'muted' }, meta, n && !l.x ? el('span', {}, meta ? ' · ' : '', el('span', { text: `${left(l)} av ${n} kvar` })) : null) : null),
+      meta || n ? el('small', { class: 'muted' }, meta, n && !l.x ? el('span', {}, meta ? ' · ' : '', el('span', { class: 'nowrap', text: `${left(l)} av ${n} kvar` })) : null) : null),
     l.x ? null : el('button', { class: 'link', 'data-act': 'leditopen', 'aria-pressed': String(S.ledit), text: S.ledit ? 'Klar' : 'Ändra' }));
   if (l.x) return el('section', { class: 'card layer list-view' }, head, itemGroups(l, false, 'none'),
     el('div', { class: 'list-actions' },

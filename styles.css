@@ -1010,3 +1010,10 @@ main:has(.new-fab) { padding-bottom: 150px; }
 .item-li.done .item-name, .card.shop .done-group .item-li { color: var(--on-surface-variant); }
 .card.shop .done-group .item-li { opacity: .7; }
 @media (forced-colors: active) { .item-box, .swatch, .icon-opt { border: 2px solid CanvasText; } .list-prog, .shop-progress, .bar-p { border: 1px solid CanvasText; } }
+/* Runda 10: finputs – jämna avstånd och mjuka övergångar */
+.icon-own .icon-in { height: 44px; padding: 0 4px; }
+.list-row, .store-row, .chip, .icon-opt, .swatch, .pill, .link { transition: background .15s, box-shadow .15s, transform .1s; }
+.list-row:active, .item-row:active, .chip:active, .icon-opt:active, .swatch:active { transform: scale(.98); }
+.list-actions { gap: 8px 8px; }
+.view-title { letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) { .list-row:active, .item-row:active, .chip:active, .icon-opt:active, .swatch:active { transform: none; } }

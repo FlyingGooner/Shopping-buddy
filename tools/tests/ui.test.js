@@ -339,3 +339,7 @@ T.test('Förbättring 9: fokus står kvar på varan efter avbockning, alla knapp
   T.eq(noName.length, 0, 'knappar utan namn');
   await act('leditopen'); await act('ldel');
 });
+T.test('Förbättring 10: startskyddet finns och appen har startat', () => {
+  T.ok(q('#version').textContent.length > 0, 'app.js startade');
+  T.ok(!q('main').textContent.includes('Appen kunde inte starta'));
+});

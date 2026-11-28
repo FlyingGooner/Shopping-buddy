@@ -19,7 +19,10 @@ export function historyList() {
           el('span', { class: 'list-top' }, el('span', { class: 'list-name', 'data-no-tr': '', text: l.name }), el('span', { class: 'list-date', text: shortDate(l.x) })),
           el('small', { class: 'list-info' }, `${l.items.filter((x) => x.done).length} av ${l.items.length} köpta`,
             el('span', { class: 'list-names', 'data-no-tr': '', text: ' · ' + (hits.length ? hits : l.items).slice(0, 4).map(itemName).join(', ') })))),
-      el('button', { class: 'link', 'data-act': 'hagain', 'data-id': l.id, text: 'Handla igen' })));
+      // 2026-11-28: en gammal handling kan sparas som mall direkt från Historik.
+      el('div', { class: 'hist-actions' },
+        el('button', { class: 'link', 'data-act': 'tplsave', 'data-id': l.id, text: 'Spara som mall' }),
+        el('button', { class: 'link', 'data-act': 'hagain', 'data-id': l.id, text: 'Handla igen' }))));
   }
   if (ls.length > (S.hlimit || 100)) out.push(el('button', { class: 'link', 'data-act': 'hmore', text: 'Visa fler' }));
   return out;

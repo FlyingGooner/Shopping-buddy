@@ -50,7 +50,7 @@ I18N.add({
   'Inga': 'None', 'Alla visas': 'All shown', 'Ny butik': 'New store', 'Typ': 'Type', 'Ikon': 'Icon', 'Gångordning': 'Aisle order', 'Standardordning': 'Default order', 'Ta bort butiken': 'Delete the store',
   'Varje butik har en typ och sin egen gångordning – i den ordningen visas varorna i listan.': 'Each store has a type and its own aisle order – items in the list are shown in that order.',
   'Dölj kategorier du aldrig använder. De visas inte i sökningen eller när du väljer kategori.': 'Hide categories you never use. They are not shown in the search or when you pick a category.',
-  'Spara en lista som mall med Spara som mall längst ner i listan. Mallarna står sedan under sökfältet i varje lista.': 'Save a list as a template with Save as template at the bottom of the list. Templates are then shown below the search field in every list.',
+  'Spara en lista som mall med Spara som mall längst ner i listan eller under en klar handling i Historik. Mallarna står sedan under sökfältet i varje lista.': 'Save a list as a template with Save as template at the bottom of the list or under a finished shop in History. Templates are then shown below the search field in every list.',
   'Varor du skrivit själv och som inte finns i katalogen. Byt namn eller kategori, eller ta bort.': 'Items you typed yourself that are not in the catalogue. Rename, change category or remove.',
   'Mallens namn': 'Template name', 'Varans namn': 'Item name', 'Sök': 'Search', 'Sök egna varor': 'Search own items',
   'Ordna kategorierna i den ordning du går genom butiken.': 'Arrange the categories in the order you walk through the store.',

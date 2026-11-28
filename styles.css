@@ -1017,3 +1017,5 @@ main:has(.new-fab) { padding-bottom: 150px; }
 .list-actions { gap: 8px 8px; }
 .view-title { letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { .list-row:active, .item-row:active, .chip:active, .icon-opt:active, .swatch:active { transform: none; } }
+
+.hist-actions { display: flex; justify-content: flex-end; gap: 4px; padding: 0 6px 4px; }

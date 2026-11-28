@@ -393,8 +393,9 @@ app.addEventListener('click', async (ev) => {
       snackbar(`${n} varor tillagda`, 'Ångra', undoTo(before)); return;
     }
     case 'tplsave': {
-      if (!l) return;
-      const before = JSON.stringify(S.state), r = saveTemplate(S.state, l, l.name);
+      const tl = (id && S.state.lists.find((x) => x.id === id)) || l;   // från Historik: listan i data-id
+      if (!tl) return;
+      const before = JSON.stringify(S.state), r = saveTemplate(S.state, tl, tl.name);
       if (!r) { snackbar(`Högst ${LIM.tpls} mallar`, null, null, 3000); return; }
       persist();
       snackbar(r.replaced ? `Mallen ${r.tpl.name} uppdaterad` : `Sparad som mall: ${r.tpl.name}`, 'Ångra', undoTo(before));

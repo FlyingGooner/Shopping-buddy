@@ -55,7 +55,7 @@ export function viewSettings() {
           el('label', { class: 'check' }, el('input', { type: 'checkbox', 'data-act': 'chide', 'data-id': c.id, checked: !st.hidden.includes(c.id) }),
             el('span', { 'aria-hidden': 'true', text: c.icon }), el('span', { text: c.name })))))),
       sec('tpls', 'Mallar', st.tpls.length ? `${st.tpls.length} st` : 'Inga',
-        el('p', { class: 'muted small', text: 'Spara en lista som mall med Spara som mall längst ner i listan. Mallarna står sedan under sökfältet i varje lista.' }),
+        el('p', { class: 'muted small', text: 'Spara en lista som mall med Spara som mall längst ner i listan eller under en klar handling i Historik. Mallarna står sedan under sökfältet i varje lista.' }),
         st.tpls.length ? el('ul', { class: 'edit-list' }, st.tpls.map((t) => el('li', { class: 'name-row' },
           el('input', { type: 'text', maxlength: NAME_CHARS, value: t.name, 'aria-label': 'Mallens namn', 'data-act': 'tname', 'data-id': t.id, autocomplete: 'off' }),
           el('small', { class: 'muted nowrap', text: `${t.items.length} varor` }),

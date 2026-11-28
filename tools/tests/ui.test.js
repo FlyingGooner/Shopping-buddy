@@ -189,6 +189,10 @@ T.test('Historik: månadsrubriker, sök på vara, handla igen', async () => {
   T.eq(qa('.month-h').map((h) => h.textContent), ['November 2026', 'Oktober 2026']);
   const s = q('#h-q'); s.value = 'ägg'; s.dispatchEvent(new Event('input', { bubbles: true })); await T.wait();
   T.eq(qa('.hist-li').length, 1);
+  const nt = stored().tpls.length, hid = q('.hist-li [data-act="hagain"]').dataset.id;
+  await act('tplsave', hid);   // 2026-11-28: spara en klar handling som mall
+  T.eq(stored().tpls.length, nt + 1);
+  T.ok(stored().tpls.some((t) => t.name === stored().lists.find((l) => l.id === hid).name), 'mallen finns');
   const n = stored().lists.filter((l) => !l.x).length;
   await act('hagain');
   T.eq(stored().lists.filter((l) => !l.x).length, n + 1);

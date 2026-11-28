@@ -35,7 +35,7 @@ Hjälp i appen (Inställningar → Hjälp och manual) byggs från den här filen
 - Dela som text skickar listan som vanlig text i kategoriordning (✓ för avbockat), t.ex. i sms. Utan delning kopieras texten.
 - QR-kod visar listan som en QR-kod som skapas i telefonen (inget skickas iväg). Skanna den med en annan telefon och klistra in texten under Importera text. Mycket långa listor ryms inte – dela dem som text.
 - Importera text: klistra in en lista med en vara per rad eller med komman (mjölk, bröd, 6 ägg), eller tryck Klistra in från urklipp. Varje vara får en kategori; mjölk x2 och 2x mjölk blir 2 mjölk. Punkter, kryssrutor (☐ ☑) och numrering (1.) från anteckningsappar förstås; avkryssade rader blir avbockade.
-- Spara som mall sparar listans varor (t.ex. Tacokväll). Mallarna står under sökfältet i varje lista: tryck för att lägga till alla varor.
+- Spara som mall sparar listans varor (t.ex. Tacokväll). Det går också i Historik: tryck Spara som mall under en klar handling. Mallarna står under sökfältet i varje lista: tryck för att lägga till alla varor.
 
 ## Handla
 - Fliken Handla visar listan med dagens datum, annars den du senast öppnade, med stor text. Har du flera listor väljer du överst, eller sveper åt sidan för nästa lista. Rubriken och stapeln (i butikens färg) står kvar överst när du skrollar. Avbockat bleknar och hamnar sist. När allt är avbockat visas Klar! – flytta listan till Historik eller visa varorna igen.

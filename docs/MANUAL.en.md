@@ -35,7 +35,7 @@ The in-app Help (Settings → Help and manual) is built from this file with `nod
 - Share as text sends the list as plain text in category order (✓ for ticked off), e.g. in a text message. Without sharing the text is copied.
 - QR code shows the list as a QR code made on the phone (nothing is sent anywhere). Scan it with another phone and paste the text under Import text. Very long lists do not fit – share them as text.
 - Import text: paste a list with one item per line or separated by commas (milk, bread, 6 eggs), or tap Paste from clipboard. Every item gets a category; milk x2 and 2x milk become 2 milk. Bullets, checkboxes (☐ ☑) and numbering (1.) from notes apps are understood; checked lines become ticked off.
-- Save as template saves the list's items (e.g. Taco night). Templates are shown below the search field in every list: tap to add all its items.
+- Save as template saves the list's items (e.g. Taco night). You can also do it in History: tap Save as template under a finished shop. Templates are shown below the search field in every list: tap to add all its items.
 
 ## Shop
 - The Shop tab shows the list with today's date, otherwise the one you opened last, in large text. With several lists you choose at the top, or swipe sideways for the next list. The heading and the bar (in the store's colour) stay at the top while you scroll. Ticked items fade and move last. When everything is ticked off you see Done! – move the list to History or show the items again.

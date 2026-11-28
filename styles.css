@@ -900,3 +900,20 @@ main:has(.new-fab) { padding-bottom: 150px; }
 .list-prog::-moz-progress-bar { background: var(--tc); }
 .list-li.all-done .list-info { color: var(--primary); font-weight: 500; }
 .lists { gap: 8px; }
+/* Runda 2: större tryckytor, bock-animation, tydligare kategorirubriker */
+.item-row { min-height: 56px; gap: 14px; padding: 8px 4px 8px 14px; }
+.item-box { width: 24px; height: 24px; border-radius: 7px; transition: background .2s, border-color .2s; }
+.item-name { line-height: 1.35; }
+.item-li { transition: transform .15s, opacity .25s; }
+.item-li.ticked .item-box { animation: sb-pop .3s cubic-bezier(.2, 0, 0, 1); }
+.item-li.ticked.done { opacity: .55; }
+.item-li.ticked.done .item-name { text-decoration-color: currentColor; }
+@keyframes sb-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.cat-h { display: flex; align-items: center; gap: 8px; margin: 0 4px 6px; font-size: .875rem; font-weight: 500; color: var(--on-surface); }
+.cat-ic { font-size: 1rem; }
+.cat-name { flex: 1; min-width: 0; }
+.cat-n { min-width: 24px; height: 20px; padding: 0 6px; border-radius: var(--r-full); background: var(--secondary-container); color: var(--on-secondary-container); font-size: .75rem; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.cat-group { margin-top: 18px; }
+.items { gap: 4px; }
+.done-group .cat-h { color: var(--on-surface-variant); }
+@media (prefers-reduced-motion: reduce) { .item-li.ticked .item-box { animation: none; } }

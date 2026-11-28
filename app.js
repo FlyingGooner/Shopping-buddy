@@ -6,14 +6,14 @@ import { save, loadFailed, cleanText, parseEntry, lookup, guessCat, rememberOwn,
 import { today, S, setOpen, el, cur, itemName } from './ui.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
 import { viewLists, viewNewList, QUICK } from './views/lists.js';
-import { viewList, addResults, results, suggest } from './views/list.js';
+import { viewList, addResults, results, suggest, itemGroups } from './views/list.js';
 import { viewShop } from './views/shop.js';
 import { viewHistory, historyList } from './views/history.js';
 import { viewSettings, viewStore } from './views/settings.js';
 import { viewTrash } from './views/trash.js';
 import { initData, saveBackup, maybeAskBackup, readBackup, openImport, rememberPassword, copyPassword, ownPassword } from './views/data.js';
 
-const CONFIG = { startView: 'lists', undoMs: 5000, longPressMs: 550, swipePx: 70 };
+const CONFIG = { startView: 'lists', tickMs: 320, undoMs: 5000, longPressMs: 550, swipePx: 70 };
 document.getElementById('version').textContent = 'v' + self.APP_VERSION;
 const app = document.getElementById('app');
 const tabbar = document.querySelector('.tabbar');
@@ -94,12 +94,15 @@ function render() {
     t.classList.toggle('on', on);
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   }
-  const tab = tabbar.querySelector('[data-view="lists"]'), na = activeLists(S.state).filter((l) => l.date && l.date <= today()).length;
+  updateBadge();
+  syncHistory();
+  wakeLock();
+}
+function updateBadge() {
+  const tab = tabbar.querySelector('[data-view="lists"]'), na = activeLists(S.state).filter((l) => l.date && l.date <= today() && left(l)).length;
   let bd = tab.querySelector('.tab-badge');
   if (na && !bd) { bd = el('span', { class: 'tab-badge' }); tab.append(bd); }
   if (bd) { bd.hidden = !na; bd.textContent = na > 99 ? '99+' : String(na); }
-  syncHistory();
-  wakeLock();
 }
 /* ---------- Bakåt (som Task buddy): flikar och lager i historiken, popstate stänger det översta ---------- */
 let histDepth = 0, navTimer = 0, pendingView = null, ownNav = false;
@@ -199,11 +202,27 @@ function addEntry(entry, hit) {
   touch(l); S.q = ''; persist(); render(); focusAdd();
   if (r.merged) snackbar(`${itemName(r.item)}: antal ${r.item.n}${r.item.unit ? ' ' + r.item.unit : ''}`, null, null, 2500);
 }
+// Bocka av utan att rita om hela vyn: raden markeras direkt (animation), sedan ritas bara varulistan om (#items).
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tickTimer = 0;
+function refreshItems() {
+  const box = document.getElementById('items'), l = box && S.state.lists.find((x) => x.id === box.dataset.list);
+  if (!l || (view === 'shop' && !left(l))) { render(); return; }
+  box.replaceChildren(...[itemGroups(l, box.dataset.big === '1', box.dataset.act)].flat(Infinity).filter(Boolean));
+  for (const e of document.querySelectorAll('.left-n')) e.textContent = self.I18N.tr(`${left(l)} av ${l.items.length} kvar`);
+  for (const e of document.querySelectorAll('progress.shop-progress')) e.value = l.items.length - left(l);
+  updateBadge();
+}
 function toggle(id) {
   const [l, it] = findItem(id); if (!it || l.x) return;
-  const name = itemName(it);
-  if (it.done) { delete it.done; touch(l); persist(); render(); return; }
-  withUndo(`${name} avbockad`, () => { it.done = 1; touch(l); });
+  const name = itemName(it), before = JSON.stringify(S.state), was = !!it.done;
+  if (was) delete it.done; else it.done = 1;
+  touch(l); persist();
+  const li = app.querySelector(`.item-li[data-id="${id}"]`);
+  if (li) { li.classList.toggle('done', !was); li.classList.add('ticked'); const b = li.querySelector('.item-row'); b?.setAttribute('aria-pressed', String(!was)); const x = li.querySelector('.item-box'); if (x) x.textContent = was ? '' : '✓'; }
+  clearTimeout(tickTimer);
+  tickTimer = setTimeout(refreshItems, li && !reduced() ? CONFIG.tickMs : 0);
+  if (!was) snackbar(`${name} avbockad`, 'Ångra', undoTo(before));
 }
 async function share(text, title) {
   S.lastShare = text;

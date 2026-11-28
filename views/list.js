@@ -43,13 +43,16 @@ export function itemGroups(l, big = false, act = 'itog') {
   const gs = groups(l, st, false), done = l.items.filter((x) => x.done);
   return [
     gs.map((g) => el('section', { class: 'cat-group' },
-      el('h3', { class: 'cat-h' }, el('span', { 'aria-hidden': 'true', text: catById(g.cat).icon + ' ' }), catById(g.cat).name),
+      el('h3', { class: 'cat-h' }, el('span', { class: 'cat-ic', 'aria-hidden': 'true', text: catById(g.cat).icon }), el('span', { class: 'cat-name', text: catById(g.cat).name }),
+        el('span', { class: 'cat-n', 'aria-hidden': 'true', 'data-no-tr': '', text: String(g.items.length) })),
       el('ul', { class: 'items' }, g.items.map((it) => itemRow(it, big, act))))),
     done.length ? el('section', { class: 'cat-group done-group' }, el('h3', { class: 'cat-h', text: `Avbockat (${done.length})` }),
       el('ul', { class: 'items' }, groups(l, st, true).flatMap((g) => g.items).map((it) => itemRow(it, big, act)))) : null,
   ];
 }
 
+// Behållaren som app.js ritar om när en vara bockas av (inte hela vyn).
+export const itemBox = (l, big = false, act = 'itog', cls = '') => el('div', { id: 'items', class: cls || null, 'data-list': l.id, 'data-big': big ? '1' : '0', 'data-act': act }, itemGroups(l, big, act));
 export function viewList() {
   const l = cur(); if (!l) return null;
   if (S.ask) return viewAsk(l);
@@ -62,7 +65,7 @@ export function viewList() {
     el('button', { class: 'icon', 'data-act': 'lclose', 'aria-label': 'Stäng', text: '✕' }),
     el('span', { class: 'list-icon', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
     el('div', { class: 'head-main' }, el('h1', { class: 'add-title', 'data-no-tr': '', text: l.name }),
-      meta || n ? el('small', { class: 'muted' }, meta, n && !l.x ? el('span', {}, meta ? ' · ' : '', el('span', { class: 'nowrap', text: `${left(l)} av ${n} kvar` })) : null) : null),
+      meta || n ? el('small', { class: 'muted' }, meta, n && !l.x ? el('span', {}, meta ? ' · ' : '', el('span', { class: 'nowrap left-n', text: `${left(l)} av ${n} kvar` })) : null) : null),
     l.x ? null : el('button', { class: 'link', 'data-act': 'leditopen', 'aria-pressed': String(S.ledit), text: S.ledit ? 'Klar' : 'Ändra' }));
   if (l.x) return el('section', { class: 'card layer list-view' }, head, itemGroups(l, false, 'none'),
     el('div', { class: 'list-actions' },
@@ -81,7 +84,7 @@ export function viewList() {
         el('span', { 'data-no-tr': '', text: '+ ' + itemName(s) }), el('small', { class: 'why', text: suggWhy(s) }))))) : null,
     S.state.tpls.length ? el('div', { class: 'chips tpl-chips' }, el('span', { class: 'muted small', text: 'Från mall:' }),
       S.state.tpls.map((t) => el('button', { class: 'chip', 'data-act': 'tplapply', 'data-id': t.id, 'data-no-tr': '', text: t.name }))) : null,
-    n ? itemGroups(l) : el('p', { class: 'muted empty-hint', text: 'Skriv en vara ovan, t.ex. 2 mjölk, 500 g köttfärs eller jeans strl 32.' }),
+    n ? itemBox(l) : el('p', { class: 'muted empty-hint', text: 'Skriv en vara ovan, t.ex. 2 mjölk, 500 g köttfärs eller jeans strl 32.' }),
     el('div', { class: 'list-actions' },
       el('button', { class: 'btn-filled pill', 'data-act': 'lfinish', text: '✓ Klar' }),
       el('button', { class: 'btn-tonal pill', 'data-act': 'lshare', disabled: !n, text: 'Dela som text' }),

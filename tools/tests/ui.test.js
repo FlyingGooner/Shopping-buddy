@@ -6,7 +6,7 @@ const tab = async (v) => { q(`.tabbar [data-view="${v}"]`).click(); await T.wait
 const act = async (a, id) => { const b = q(`[data-act="${a}"]` + (id != null ? `[data-id="${id}"]` : '')); if (!b) throw new Error('saknas: ' + a + ' ' + (id ?? '')); b.click(); await T.wait(); };
 const type = async (text) => { const i = q('#add-q'); i.value = text; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await T.wait(); };
 const change = (e, v) => { if (e.type === 'checkbox') e.checked = v; else e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); };
-const cats = () => qa('.list-view .cat-group:not(.done-group) .cat-h').map((h) => h.textContent.replace(/^\S+\s/, ''));
+const cats = () => qa('.list-view .cat-group:not(.done-group) .cat-name').map((h) => h.textContent);
 const itemNames = () => qa('.list-view .cat-group:not(.done-group) .item-name').map((x) => x.textContent);
 const listByName = (n, done = false) => stored().lists.find((l) => l.name === n && !!l.x === done);
 const back = async () => { history.back(); await T.wait(250); };
@@ -60,9 +60,13 @@ T.test('okänd vara frågar kategori en gång och kommer ihåg den', async () =>
 });
 T.test('bocka av med ett tryck → Avbockat, Ångra', async () => {
   const id = listByName('Coop').items.find((x) => x.name === 'Bröd').id;
+  const scroller = q('#add-q');
   await act('itog', id);
   T.eq(listByName('Coop').items.find((x) => x.id === id).done, 1);
-  T.ok(q('.done-group .item-name').textContent === 'Bröd');
+  T.ok(q(`.item-li.done[data-id="${id}"]`), 'raden bockas direkt');
+  await T.until(() => q('.done-group .item-name')?.textContent === 'Bröd', 'flyttad till Avbockat');
+  T.ok(q('#add-q') === scroller, 'vyn ritades inte om, bara varorna');
+  T.ok(q('.cat-h .cat-n'), 'antal i kategorirubriken');
   q('#snack-action').click(); await T.wait();
   T.eq(listByName('Coop').items.find((x) => x.id === id).done, undefined, 'Ångra');
 });

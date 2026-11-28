@@ -1,18 +1,20 @@
 // Vy: Listor – aktiva listor grupperade efter datum, och lagret + Ny lista.
 import { dateGroups, storeOf, left, listIcon, TYPES, TYPE_IDS, addDays, nextSaturday, LIM, NAME_CHARS, STORE_CHARS } from '../store.js';
-import { S, el, today, dayDate, itemName } from '../ui.js';
+import { S, el, today, dayDate, itemName, storeClass } from '../ui.js';
 
 export function listRow(l, act = 'lopen') {
   const st = storeOf(S.state, l), n = l.items.length, k = left(l);
   const names = l.items.filter((x) => !x.done).slice(0, 4).map(itemName).join(', ');
-  return el('li', { class: 'list-li t-' + (st?.type || 'none') },
+  return el('li', { class: 'list-li ' + storeClass(st) + (n && !k ? ' all-done' : '') },
     el('button', { class: 'list-row', 'data-act': act, 'data-id': l.id },
-      el('span', { class: 'list-icon', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
+      el('span', { class: 'list-icon tile', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
       el('span', { class: 'list-main' },
         el('span', { class: 'list-top' }, el('span', { class: 'list-name', 'data-no-tr': '', text: l.name }),
           l.date ? el('span', { class: 'list-date' + (l.date < today() ? ' late' : ''), text: dayDate(l.date) }) : null),
+        st && st.name !== l.name ? el('small', { class: 'list-store', 'data-no-tr': '', text: st.name }) : null,
         el('small', { class: 'list-info' }, n ? (k ? `${k} av ${n} kvar` : 'Allt avbockat') : 'Tom lista',
-          names ? el('span', { class: 'list-names', 'data-no-tr': '', text: ' · ' + names }) : null))));
+          names ? el('span', { class: 'list-names', 'data-no-tr': '', text: ' · ' + names }) : null),
+        n ? el('progress', { class: 'list-prog', max: n, value: n - k, 'aria-hidden': 'true' }) : null)));
 }
 
 // Snabbstarter i tomläget: namn + butikstyp (en butik av den typen väljs om den finns).

@@ -30,6 +30,8 @@ export function itemName(it) {
   if (isEn() && it.ref) { const c = catalogue().find((x) => x.id === it.ref); if (c) return c.en; }
   return it.name;
 }
+// Färgklass för en butik: egen färg (c-*) om vald, annars butikstypens (t-*).
+export const storeClass = (st) => (st?.color ? 'c-' + st.color : 't-' + (st?.type || 'none'));
 export const catLabel = (id) => catById(id).name;
 
 /* ---------- DOM (bara textContent + setAttribute – Trusted Types) ---------- */

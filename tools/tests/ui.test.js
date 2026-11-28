@@ -20,6 +20,7 @@ T.test('start i Listor: version, grupper efter datum', () => {
   T.eq(qa('.group h2').map((h) => h.textContent), ['Senare']);
   T.eq(qa('.list-name').map((x) => x.textContent), ['Apoteket']);
   T.ok(q('.list-info').textContent.startsWith('2 av 2 kvar'));
+  T.ok(q('.list-li.t-pharmacy .list-prog') && q('.list-icon.tile'), 'kort med ikonruta och framsteg');
 });
 T.test('ny lista: Coop, idag – varor hamnar i rätt kategori och ordning', async () => {
   await act('nlopen');

@@ -445,6 +445,26 @@ export function suggestions(state, list, today, max = 8) {
   return out;
 }
 
+/* ---------- Statistik (Historik) ---------- */
+// Mest köpta varor (avbockade på klara listor), antal klara listor per butik och per månad (de senaste `months` månaderna).
+export function historyStats(state, today, months = 6) {
+  const done = state.lists.filter((l) => l.x), items = new Map(), stores = new Map(), per = new Map();
+  for (const l of done) {
+    for (const it of bought(l)) { const k = norm(it.name), e = items.get(k) || { name: it.name, ref: it.ref, cat: it.cat, n: 0 }; e.n++; items.set(k, e); }
+    const sid = l.store || ''; stores.set(sid, (stores.get(sid) || 0) + 1);
+    const m = l.x.slice(0, 7); per.set(m, (per.get(m) || 0) + 1);
+  }
+  const ms = []; let [y, mo] = today.slice(0, 7).split('-').map(Number);
+  for (let i = 0; i < months; i++) { ms.unshift({ key: `${y}-${String(mo).padStart(2, '0')}`, n: 0 }); if (--mo === 0) { mo = 12; y--; } }
+  for (const m of ms) m.n = per.get(m.key) || 0;
+  return {
+    lists: done.length,
+    top: [...items.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'sv')).slice(0, 10),
+    stores: [...stores].map(([id, n]) => ({ store: state.stores.find((s) => s.id === id) || null, n })).sort((a, b) => b.n - a.n),
+    months: ms,
+  };
+}
+
 /* ---------- Dela som text / importera text ---------- */
 // Rad: "- 2 Mjölk", "✓ 500 g Köttfärs", "- Jeans (strl 32)". Rubriker utan "- "/"✓ " hoppas över vid import.
 export const itemLine = (it, name = it.name) => `${it.done ? '✓' : '-'} ${qtyText(it) ? qtyText(it) + ' ' : ''}${name}${it.note ? ` (${it.note})` : ''}`;

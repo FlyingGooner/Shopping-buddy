@@ -311,3 +311,11 @@ T.test('Förbättring 6: startmall i en ny lista, Ångra', async () => {
   T.eq(stored().lists.find((l) => l.id === stored().last).items.length, 0, 'Ångra');
   await act('lclose');
 });
+T.test('Förbättring 7: statistik i Historik – SVG-diagram utan style', async () => {
+  await tab('history');
+  const d = q('details.stats'); T.ok(d, 'statistikkort'); d.open = true; await T.wait();
+  T.eq(qa('.chart .ch-lbl').length, 6, 'sex månader');
+  T.ok(!q('.chart [style]') && q('.chart').namespaceURI === 'http://www.w3.org/2000/svg');
+  T.ok(qa('.stats .bar-li').length >= 2 && q('.stats .bar-name').textContent.length > 0);
+  await tab('lists');
+});

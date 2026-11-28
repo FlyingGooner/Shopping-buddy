@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { defaults, validate, parseEntry, qtyText, search, lookup, guessCat, rememberOwn, addItem, newList, newStore, groups, storeOrder, moveCat, dateGroups,
   shopList, finishList, moveItems, copyList, trashList, restoreList, purgeTrash, saveTemplate, applyTemplate, usualItems, paceItems, forgottenItems, suggestions,
-  listText, parseLines, boughtCount, STARTERS, applyStarter, addDays, validDate, cleanText, importLines, exportText, importText, nextSaturday, catalogue, CAT_IDS, LIM, VERSION } from '../../store.js';
+  listText, parseLines, boughtCount, STARTERS, applyStarter, historyStats, addDays, validDate, cleanText, importLines, exportText, importText, nextSaturday, catalogue, CAT_IDS, LIM, VERSION } from '../../store.js';
 
 globalThis.self = globalThis;
 vm.runInThisContext(readFileSync(new URL('../../data/items.js', import.meta.url), 'utf8'));
@@ -278,4 +278,16 @@ T.test('Förbättring 6: startmallar – alla varor finns i katalogen, inga dubb
   T.eq(applyStarter(s, s.lists[0], 'taco'), 8);
   T.eq(applyStarter(s, s.lists[0], 'taco'), 0, 'redan i listan');
   T.eq(s.lists[0].items.find((x) => x.name === 'Köttfärs').cat, 'meat');
+});
+
+T.test('Förbättring 7: statistik – mest köpt, per butik, per månad', () => {
+  const s = defaults(); s.stores.push({ id: 's1', name: 'Coop', type: 'food', icon: '🛒' });
+  doneList(s, 's1', '2026-11-01', ['Mjölk', 'Bröd']); doneList(s, 's1', '2026-10-02', ['Mjölk']); doneList(s, '', '2026-06-02', ['Ost']);
+  const st = historyStats(s, T0);
+  T.eq(st.lists, 3);
+  T.eq([st.top[0].name, st.top[0].n], ['Mjölk', 2]);
+  T.eq(st.stores.map((x) => [x.store?.id || '', x.n]), [['s1', 2], ['', 1]]);
+  T.eq(st.months.map((m) => m.key), ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']);
+  T.eq(st.months.map((m) => m.n), [1, 0, 0, 0, 1, 1]);
+  T.eq(historyStats(s, '2026-01-15', 2).months.map((m) => m.key), ['2025-12', '2026-01'], 'årsskifte');
 });

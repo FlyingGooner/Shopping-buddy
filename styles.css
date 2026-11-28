@@ -971,3 +971,29 @@ main:has(.new-fab) { padding-bottom: 150px; }
 .sugg-why p { margin: 0 0 8px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface); }
 .starter .why { margin-left: 4px; font-size: .75rem; color: var(--on-surface-variant); }
 .starters .chips { margin-top: 0; }
+/* Runda 7: statistik i Historik (SVG utan style-attribut; färger via klasser) */
+.stats { padding: 4px 16px 16px; margin-bottom: 12px; }
+.stats-sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; list-style: none; cursor: pointer; }
+.stats-sum::-webkit-details-marker { display: none; }
+.stats-sum::after { content: "⌄"; color: var(--on-surface-variant); font-size: 1.25rem; transition: transform .2s; }
+.stats[open] .stats-sum::after { transform: rotate(180deg); }
+.stats-sum .set-hint { flex: 1; text-align: right; }
+.stats .sub-h { margin: 14px 0 8px; }
+.chart { display: block; width: 100%; height: auto; }
+.ch-axis { stroke: var(--outline-variant); stroke-width: 1; }
+.ch-bar { fill: color-mix(in srgb, var(--primary) 45%, var(--surface-container-high)); }
+.ch-bar.now { fill: var(--primary); }
+.ch-val { fill: var(--on-surface); font-size: 12px; font-weight: 500; font-family: var(--font); }
+.ch-lbl { fill: var(--on-surface-variant); font-size: 12px; font-family: var(--font); }
+.stats .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bar-li { display: flex; align-items: center; gap: 12px; }
+.stats { --tc: var(--primary); }
+.bar-ic { flex: none; width: 28px; text-align: center; font-size: 1.125rem; }
+.bar-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.bar-top { display: flex; justify-content: space-between; gap: 8px; font-size: .875rem; }
+.bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-n { font-weight: 500; font-variant-numeric: tabular-nums; }
+.stats .bar-p { width: 100%; height: 6px; border: 0; border-radius: 3px; -webkit-appearance: none; appearance: none; background: var(--surface-container-high); overflow: hidden; }
+.stats .bar-p::-webkit-progress-bar { background: var(--surface-container-high); }
+.stats .bar-p::-webkit-progress-value { background: var(--tc); border-radius: 3px; }
+.stats .bar-p::-moz-progress-bar { background: var(--tc); }

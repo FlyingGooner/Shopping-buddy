@@ -85,6 +85,9 @@ function listEdit(l) {
       el('select', { 'data-act': 'lstore' }, el('option', { value: '', text: 'Ingen' }),
         S.state.stores.map((s) => el('option', { value: s.id, selected: l.store === s.id, 'data-no-tr': '', text: `${s.icon} ${s.name}` })))),
     el('label', { class: 'field' }, el('span', { text: 'Datum' }), el('input', { type: 'date', value: l.date || '', 'data-act': 'ldate' })),
+    l.items.some((x) => x.done) ? el('div', { class: 'row-actions' },
+      el('button', { class: 'link', 'data-act': 'luncheck', text: 'Bocka ur alla' }),
+      el('button', { class: 'link', 'data-act': 'lcleardone', text: `Ta bort avbockade (${l.items.filter((x) => x.done).length})` })) : null,
     el('div', { class: 'row-actions' }, el('button', { class: 'link danger', 'data-act': 'ldel', text: 'Ta bort listan' })));
 }
 

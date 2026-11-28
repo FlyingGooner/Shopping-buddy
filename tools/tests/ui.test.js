@@ -164,8 +164,29 @@ T.test('papperskorg: återställ', async () => {
   T.ok(listByName('Kopia'), 'tillbaka');
   await act('trashclose');
 });
+T.test('Runda 1: Bakåt stänger en öppen ruta, inte vyn bakom', async () => {
+  await tab('settings'); await act('trashopen');
+  q('#del-dialog').showModal(); await T.wait();
+  await back();
+  T.ok(!q('#del-dialog').open, 'rutan stängd'); T.ok(q('[data-act="trashclose"]'), 'papperskorgen kvar');
+  q('#del-dialog').showModal(); await T.wait(); q('#del-cancel').click(); await T.wait(250);
+  T.ok(!q('#del-dialog').open && q('[data-act="trashclose"]'), 'Avbryt stänger bara rutan');
+  await back(); T.ok(!q('[data-act="trashclose"]'), 'nästa Bakåt stänger papperskorgen');
+});
+T.test('Runda 1: Bocka ur alla och Ta bort avbockade (Ångra)', async () => {
+  await tab('lists'); await act('lopen', listByName('Coop').id);
+  const id = listByName('Coop').items[0].id; await act('itog', id);
+  await act('leditopen');
+  const n = listByName('Coop').items.length, d = listByName('Coop').items.filter((x) => x.done).length;
+  T.ok(d >= 1, 'något avbockat');
+  await act('luncheck'); T.eq(listByName('Coop').items.filter((x) => x.done).length, 0);
+  q('#snack-action').click(); await T.wait();
+  await act('lcleardone'); T.eq(listByName('Coop').items.length, n - d);
+  q('#snack-action').click(); await T.wait(); T.eq(listByName('Coop').items.length, n);
+  await act('lclose');
+});
 T.test('export → import ger samma data; ogiltig data hoppas över', async () => {
-  const data = stored();
+  await tab('settings'); const data = stored();
   q('details[data-sec="g-app"]').open = true; q('details[data-sec="data"]').open = true; q('details[data-sec="data-more"]').open = true;
   await T.wait();
   q('#import-text').value = '{trasig'; await act('import'); await T.wait(100);

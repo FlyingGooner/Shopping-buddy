@@ -24,3 +24,8 @@ test('bakåt: Ny lista och Importera text är egna steg', () => {
   assert.equal(layerDepth(S), 1); closeTop(S); assert.equal(S.newList, null);
   const T = { open: 'l1', imp: true }; closeTop(T); assert.equal(T.imp, false); assert.equal(T.open, 'l1');
 });
+test('bakåt: en öppen ruta (dialog) ligger överst och stängs först', () => {
+  const S = { dlg: 'del-dialog', open: 'l1', ledit: true };
+  assert.equal(topLayer(S), 'dlg'); assert.equal(layerDepth(S), 3);
+  closeTop(S); assert.equal(S.dlg, null); assert.equal(topLayer(S), 'ledit');
+});

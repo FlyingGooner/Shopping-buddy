@@ -113,7 +113,7 @@ function syncHistory() {
     history.go(-k);
   }
 }
-function closeLayers() { while (closeTop(S)); }
+function closeLayers() { while (closeTop(S)); closeStrayDialogs(); }
 function go(v, push = true) {
   if (!Object.hasOwn(VIEWS, v)) v = CONFIG.startView;
   if (push && ownNav) { pendingView = v; return; }
@@ -126,6 +126,16 @@ function go(v, push = true) {
   render();
   scrollTo(0, 0);
 }
+// Öppna <dialog> är också ett lager (S.dlg): Bakåt stänger rutan, Avbryt/OK går tillbaka ett steg (som Budget buddy).
+const closeStrayDialogs = () => { for (const d of document.querySelectorAll('dialog[open]')) if (d.id !== S.dlg) d.close(); };
+new MutationObserver((ms) => {
+  for (const m of ms) {
+    const d = m.target; if (d.tagName !== 'DIALOG' || !d.id) continue;
+    if (d.open) S.dlg = d.id;
+    else if (S.dlg === d.id) S.dlg = document.querySelector('dialog[open][id]')?.id || null;
+  }
+  syncHistory();
+}).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
 addEventListener('popstate', (e) => {
   S.navPending = false; clearTimeout(navTimer);
   const target = e.state?.depth ?? 0;
@@ -137,6 +147,7 @@ addEventListener('popstate', (e) => {
   if (layerDepth(S) > target) {
     while (layerDepth(S) > target && closeTop(S));
     histDepth = layerDepth(S);
+    closeStrayDialogs();
     render();
     return;
   }
@@ -237,6 +248,11 @@ app.addEventListener('click', (ev) => {
     case 'lopen': openList(id); return;
     case 'lclose': S.open = null; S.q = ''; S.ledit = false; break;
     case 'leditopen': S.ledit = !S.ledit; break;
+    case 'luncheck': if (!l) return; withUndo('Alla varor urbockade', () => { for (const x of l.items) delete x.done; touch(l); }); return;
+    case 'lcleardone': {
+      if (!l) return; const n = l.items.filter((x) => x.done).length; if (!n) return;
+      withUndo(`${n} avbockade varor togs bort`, () => { l.items = l.items.filter((x) => !x.done); touch(l); }); return;
+    }
     case 'ldel': {
       if (!l) return;
       withUndo(`${listName(l)} flyttad till papperskorgen`, () => { trashList(S.state, l, today()); S.ledit = false; S.open = null; });

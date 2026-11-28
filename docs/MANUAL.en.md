@@ -10,7 +10,7 @@ The in-app Help (Settings → Help and manual) is built from this file with `nod
 ## Lists
 - The Lists tab shows active lists grouped by date: Today, Tomorrow, This week, Later and No date. Lists with a past date are under Today with a red date.
 - Each row shows the store's icon, the name, the date and how many items are left. The edge on the left has the colour of the store type.
-- Tap a list to open it. Change name, store and date with Edit at the top right; you can also delete the list there.
+- Tap a list to open it. Change name, store and date with Edit at the top right; there you can also untick all items (to shop the same list again), remove the ticked ones or delete the list.
 
 ## Items
 - Items are grouped by category in the store's aisle order. Tap an item to tick it off – it moves down to Ticked off. Undo is available right after.
@@ -48,7 +48,7 @@ The in-app Help (Settings → Help and manual) is built from this file with `nod
 - Trash: deleted lists stay for 30 days (change under Trash) and can be restored.
 
 ## Back
-- Back closes what is open (an item, a list, New list, a store or the trash) and then goes back through the tabs you visited.
+- Back closes what is open (a question box, an item, a list, New list, a store or the trash) and then goes back through the tabs you visited.
 
 ## Language
 - The app starts in Swedish. Change the language under Settings → General → Language. Catalogue items are shown in the chosen language; what you write yourself is not translated.

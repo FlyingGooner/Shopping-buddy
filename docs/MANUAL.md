@@ -10,7 +10,7 @@ Hjälp i appen (Inställningar → Hjälp och manual) byggs från den här filen
 ## Listor
 - Fliken Listor visar aktiva listor grupperade efter datum: Idag, Imorgon, Den här veckan, Senare och Utan datum. Listor med passerat datum står under Idag med rött datum.
 - Varje rad visar butikens ikon, namn, datum och hur många varor som är kvar. Kanten till vänster har butikstypens färg.
-- Tryck på en lista för att öppna den. Ändra namn, butik och datum med Ändra uppe till höger; där kan du också ta bort listan.
+- Tryck på en lista för att öppna den. Ändra namn, butik och datum med Ändra uppe till höger; där kan du också bocka ur alla varor (för att handla samma lista igen), ta bort de avbockade eller ta bort listan.
 
 ## Varor
 - Varorna grupperas per kategori i butikens gångordning. Tryck på en vara för att bocka av den – den flyttas ner till Avbockat. Ångra finns direkt efteråt.
@@ -48,7 +48,7 @@ Hjälp i appen (Inställningar → Hjälp och manual) byggs från den här filen
 - Papperskorg: borttagna listor ligger kvar i 30 dagar (ändra under Papperskorg) och kan återställas.
 
 ## Bakåt
-- Bakåt stänger det som är öppet (en vara, en lista, Ny lista, en butik eller papperskorgen) och går sedan tillbaka genom flikarna du besökt.
+- Bakåt stänger det som är öppet (en fråga i en ruta, en vara, en lista, Ny lista, en butik eller papperskorgen) och går sedan tillbaka genom flikarna du besökt.
 
 ## Språk
 - Appen är på svenska från början. Byt språk under Inställningar → Allmänt → Språk. Katalogens varor visas på valt språk; det du själv skriver översätts inte.

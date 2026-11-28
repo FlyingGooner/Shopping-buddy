@@ -71,7 +71,7 @@ I18N.add({
   'Den sparade datan gick inte att läsa. En kopia av den finns kvar i webbläsaren. Spara en backup-fil av det du lägger in nu.': 'The saved data could not be read. A copy of it is still in the browser. Save a backup file of what you enter now.',
   'Lagringen är nästan full – rensa Historik eller papperskorgen': 'Storage is almost full – clear History or the trash',
   'Listan är kopierad – klistra in den i ett meddelande': 'The list is copied – paste it into a message', 'Kunde inte dela eller kopiera listan': 'Could not share or copy the list',
-  'Standardordning': 'Default order',
+  'Standardordning': 'Default order', 'Bocka ur alla': 'Untick all', 'Alla varor urbockade': 'All items unticked',
   'Har du använt appen förut, på den här eller en annan enhet? Läs in din backup-fil för att få tillbaka din data.': 'Have you used the app before, on this or another device? Restore your backup file to get your data back.',
   'Är du ny räcker det att välja språk.': 'If you are new, choosing a language is enough.',
   'Din personliga kod (lösenordet till dina backup-filer) har skapats åt dig och finns under Inställningar → Allmänt → Data. Spara den på en säker plats, t.ex. i en lösenordshanterare – utan den går en backup inte att öppna på en ny enhet.': 'Your personal code (the password for your backup files) has been created for you and is under Settings → General → Data. Keep it somewhere safe, e.g. in a password manager – without it a backup cannot be opened on a new device.',
@@ -124,5 +124,7 @@ I18N.add({
   [/^Högst (\d+) aktiva listor$/, 'At most $1 active lists'],
   [/^Högst (\d+) varor per lista$/, 'At most $1 items per list'],
   [/^Högst (\d+) butiker\.?$/, 'At most $1 stores'],
+  [/^Ta bort avbockade \((\d+)\)$/, 'Remove ticked ($1)'],
+  [/^(\d+) avbockade varor togs bort$/, '$1 ticked items removed'],
   [/^Högst (\d+) mallar$/, 'At most $1 templates'],
 ]);

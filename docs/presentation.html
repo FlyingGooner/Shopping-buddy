@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; require-trusted-types-for 'script'; img-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1f1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icons/icon-192.png">
+<title>Shopping buddy</title>
+<link rel="stylesheet" href="presentation.css?v=1">
+</head>
+<body>
+
+<main class="deck" id="deck">
+
+  <section class="title">
+    <div class="glow"></div><div class="glow g2"></div>
+    <div class="hero">
+      <div class="icons"><img src="../icons/icon-192.png" alt=""><span class="ver">v0.1.27</span></div>
+      <span class="eyebrow">Inköpslistor</span>
+      <h1>Shopping buddy</h1>
+      <p class="lead">En lista per butik – i den ordning du går.</p>
+      <p><a class="cta" href="../" target="_blank" rel="noopener">Öppna appen</a> <a class="cta" href="#installera">Så installerar du</a></p>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Problemet</span>
+    <h2>Varför den här appen?</h2>
+    <p class="lead">Lappen på kylskåpet glöms hemma, och vanliga listappar vill ha konto, visar erbjudanden och blandar ihop allt i en enda lång lista. Du vill bara veta vad du ska köpa på Coop i helgen – och jeansen från klädbutiken – utan att gå fram och tillbaka.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">Appen</span>
+    <h2>Så ser det ut</h2>
+    <div class="shots">
+      <img src="screenshots/lists.png" alt="Listor">
+      <img src="screenshots/list.png" alt="Lista">
+      <img src="screenshots/shop.png" alt="Handla">
+    </div>
+    <p class="cap">Listor · Lista · Handla – påhittad exempeldata</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">Listor</span>
+    <h2>En lista per butik eller tillfälle</h2>
+    <div class="cols">
+      <div class="card"><div class="ic" aria-hidden="true">🛒</div><h3>Butik och datum</h3><p>Coop på lördag, apoteket på torsdag. Listorna grupperas efter Idag, Imorgon och Senare.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">🔎</div><h3>Skriv eller sök</h3><p>Ca 380 vanliga varor hamnar själva i rätt kategori. Skriv 2 mjölk så blir det två.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">💡</div><h3>Förslag</h3><p>Det du brukar köpa i butiken föreslås – och egna mallar som Tacokväll läggs till med ett tryck.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">I butiken</span>
+    <h2>Handla i den ordning du går</h2>
+    <div class="cols">
+      <div class="card"><div class="ic" aria-hidden="true">🚶</div><h3>Gångordning</h3><p>Ställ in butikens ordning en gång – Bröd före Frukt & grönt – så sorteras listan efter den.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">✅</div><h3>Stor text, ett tryck</h3><p>Handla-läget visar dagens lista stort. Bocka av med ett tryck, Ångra finns alltid.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">🕘</div><h3>Historik</h3><p>Klara listor sparas med statistik. Det som inte blev köpt flyttas till en ny lista.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Dela</span>
+    <h2>Dela listan med familjen</h2>
+    <div class="cols">
+      <div class="card"><div class="ic" aria-hidden="true">💬</div><h3>Som text</h3><p>Skicka listan i ett meddelande. Den som får den kan klistra in den i sin app.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">🔳</div><h3>QR-kod</h3><p>En QR-kod som skannas med den andra telefonen – skapas i appen, utan tjänst på nätet.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Din data är din</span>
+    <h2>Inget lämnar telefonen</h2>
+    <table class="cmp">
+      <tr><th></th><th>Vanliga appar</th><th>Mina appar</th></tr>
+      <tr><td>Din data</td><td>På företagets server – kan läcka eller säljas</td><td><b>Bara i telefonen</b></td></tr>
+      <tr><td>Konto</td><td>Krävs, med e-post och lösenord</td><td><b>Inget</b></td></tr>
+      <tr><td>Backup</td><td>I företagets moln</td><td><b>Låst fil</b> med ett starkt lösenord som skapas åt dig – samma hårda kryptering som är praxis hos banker</td></tr>
+      <tr><td>Reklam och spårning</td><td>Ofta</td><td><b>Aldrig</b></td></tr>
+    </table>
+    <p class="note">Så fort data lämnar appen via backup är den skyddad med den här krypteringen. Lösenordet hittar du under Inställningar – spara det i din lösenordshanterare. Det finns aldrig i filen, och utan det öppnas den inte.</p>
+  </section>
+
+  <section id="installera">
+    <span class="eyebrow">Kom igång</span>
+    <h2>Spara som app på hemskärmen</h2>
+    <p class="lead">Ingen app-butik behövs. En genväg på hemskärmen startar appen i eget fönster utan adressfält – den ser ut och fungerar som en vanlig app, även utan nät.</p>
+    <div class="cols">
+      <div class="card"><div class="ic" aria-hidden="true">🤖</div><h3>Android</h3><p>Öppna i Chrome, Brave eller Samsung Internet. Tryck på ⋮ och välj Installera app eller Lägg till på startskärmen.</p></div>
+      <div class="card"><div class="ic" aria-hidden="true">🍎</div><h3>iPhone och iPad</h3><p>Öppna i Safari. Tryck på Dela (fyrkanten med pil uppåt), välj Lägg till på hemskärmen och sedan Lägg till.</p></div>
+    </div>
+    <p>Adress: <a class="url" href="../" target="_blank" rel="noopener">flyinggooner.github.io/Shopping-buddy</a></p>
+    <p class="note">Öppnade du länken i Messenger eller en annan app? Välj först Öppna i webbläsare – annars går det inte att installera.</p>
+  </section>
+
+  <section class="title">
+    <div class="glow"></div><div class="glow g2"></div>
+    <div class="hero">
+      <span class="eyebrow">Sammanfattning</span>
+      <h1>Enkelt för användaren.<br>Genomtänkt bakom kulisserna.</h1>
+      <p class="lead">Listor per butik, gångordning och förslag – allt i telefonen, inget hos någon annan.</p>
+      <p><a class="cta" href="../" target="_blank" rel="noopener">Öppna appen</a></p>
+    </div>
+  </section>
+
+</main>
+<nav class="nav" aria-label="Bläddra">
+  <button type="button" class="prev" id="prev">‹ Föregående</button>
+  <span class="count" id="count" aria-live="polite"></span>
+  <button type="button" class="next" id="next">Nästa ›</button>
+</nav>
+
+<script src="../i18n.js"></script>
+<script src="presentation-en.js?v=1"></script>
+<script src="presentation.js?v=1"></script>
+</body>
+</html>

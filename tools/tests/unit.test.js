@@ -160,7 +160,7 @@ T.test('acceptans: dela som text och importera text ger samma varor', () => {
   importLines(s, a, '2 mjölk\n500 g köttfärs\njeans strl 32\nbröd\n1,5 l juice');
   a.items.find((x) => x.name === 'Bröd').done = 1;
   const txt = listText(a, st);
-  T.ok(txt.includes('- 2 Mjölk') && txt.includes('✓ Bröd') && txt.includes('- Jeans (strl 32)'), txt);
+  T.ok(txt.includes('☐ 2 Mjölk') && txt.includes('✓ Bröd') && txt.includes('☐ Jeans (strl 32)') && txt.startsWith('🛒 Coop\n1/5 ✓'), txt);
   const b = newList(s, { store: st.id }, T0);
   importLines(s, b, txt);
   const strip = (l) => l.items.map(({ id, ...x }) => x).sort((x, y) => x.name.localeCompare(y.name));
@@ -290,4 +290,10 @@ T.test('Förbättring 7: statistik – mest köpt, per butik, per månad', () =>
   T.eq(st.months.map((m) => m.key), ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']);
   T.eq(st.months.map((m) => m.n), [1, 0, 0, 0, 1, 1]);
   T.eq(historyStats(s, '2026-01-15', 2).months.map((m) => m.key), ['2025-12', '2026-01'], 'årsskifte');
+});
+
+T.test('Förbättring 8: klistra in från andra appar – komman, x2, numrerat', () => {
+  T.eq(parseLines('mjölk, bröd; 6 ägg').map((x) => [x.name, x.n || 0]), [['Mjölk', 0], ['Bröd', 0], ['Ägg', 6]]);
+  T.eq(parseLines('• Mjölk x2\n• 3x bananer\n• Ost').map((x) => [x.name, x.n || 0]), [['Mjölk', 2], ['Bananer', 3], ['Ost', 0]]);
+  T.eq(parseLines('1. Kaffe\n2) Te').map((x) => x.name), ['Kaffe', 'Te']);
 });

@@ -85,6 +85,7 @@ export function viewList() {
     el('div', { class: 'list-actions' },
       el('button', { class: 'btn-filled pill', 'data-act': 'lfinish', text: '✓ Klar' }),
       el('button', { class: 'btn-tonal pill', 'data-act': 'lshare', disabled: !n, text: 'Dela som text' }),
+      el('button', { class: 'btn-tonal pill', 'data-act': 'lqr', disabled: !n, text: 'QR-kod' }),
       el('button', { class: 'btn-tonal pill', 'data-act': 'impopen', text: 'Importera text' }),
       el('button', { class: 'btn-tonal pill', 'data-act': 'tplsave', disabled: !n, text: 'Spara som mall' })));
 }
@@ -172,7 +173,8 @@ function viewFinish(l) {
 function viewImport(l) {
   return el('section', { class: 'card layer' },
     el('div', { class: 'add-top' }, el('button', { class: 'icon', 'data-act': 'impclose', 'aria-label': 'Stäng', text: '✕' }), el('h1', { class: 'add-title', text: 'Importera text' })),
-    el('p', { class: 'muted small', text: 'Klistra in en lista, en vara per rad (t.ex. från ett sms). Antal och anteckningar förstås, och varje rad får en kategori.' }),
+    el('p', { class: 'muted small', text: 'Klistra in en lista från ett sms, anteckningar eller en annan app – en vara per rad eller med komman. Punkter, kryssrutor, antal (2 mjölk, mjölk x2) och anteckningar förstås, och varje vara får en kategori.' }),
+    el('button', { class: 'btn-tonal pill imp-paste', 'data-act': 'imppaste', text: 'Klistra in från urklipp' }),
     el('textarea', { id: 'imp-text', rows: 8, autocomplete: 'off', placeholder: '2 mjölk\nbröd\ntandkräm' }),
     el('div', { class: 'row-actions end' }, el('button', { class: 'btn-text', 'data-act': 'impclose', text: 'Avbryt' }), el('button', { class: 'btn-filled pill', 'data-act': 'impdo', text: 'Lägg till' })));
 }

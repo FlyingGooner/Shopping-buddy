@@ -141,7 +141,7 @@ T.test('flytta vara mellan listor', async () => {
 });
 T.test('dela som text och importera text ger samma varor', async () => {
   await act('lshare'); await T.wait(100);
-  T.ok(clip.includes('- 3 Mjölk') && clip.includes('- 6 Bananer (ekologiska)'), clip);
+  T.ok(clip.includes('☐ 3 Mjölk') && clip.includes('☐ 6 Bananer (ekologiska)'), clip);
   const before = listByName('Coop').items.map(({ id, ...x }) => x);
   await act('lclose'); await act('nlopen'); q('#nl-name').value = 'Kopia'; await act('nlcreate');
   await act('impopen');
@@ -318,4 +318,14 @@ T.test('Förbättring 7: statistik i Historik – SVG-diagram utan style', async
   T.ok(!q('.chart [style]') && q('.chart').namespaceURI === 'http://www.w3.org/2000/svg');
   T.ok(qa('.stats .bar-li').length >= 2 && q('.stats .bar-name').textContent.length > 0);
   await tab('lists');
+});
+T.test('Förbättring 8: QR-kod av listan i en dialog (lager), Bakåt stänger', async () => {
+  await tab('lists'); await act('nlopen'); q('#nl-name').value = 'QR'; await act('nlcreate');
+  await type('plåster');
+  await act('lqr');
+  T.ok(q('#qr-dialog').open && q('#qr-box svg.qr path.qr-fg'), 'QR ritad');
+  T.ok(!q('#qr-box [style]'));
+  await back(); T.ok(!q('#qr-dialog').open && q('.list-view'), 'Bakåt stänger bara dialogen');
+  await act('lshare'); T.ok(clip.startsWith('🛒 QR') && clip.includes('☐ Plåster'), clip);
+  await act('leditopen'); await act('ldel');
 });

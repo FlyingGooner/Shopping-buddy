@@ -997,3 +997,8 @@ main:has(.new-fab) { padding-bottom: 150px; }
 .stats .bar-p::-webkit-progress-bar { background: var(--surface-container-high); }
 .stats .bar-p::-webkit-progress-value { background: var(--tc); border-radius: 3px; }
 .stats .bar-p::-moz-progress-bar { background: var(--tc); }
+/* Runda 8: QR-kod (alltid mörkt på vitt så att kameran läser den, även i mörkt läge) */
+.qr-box { display: grid; place-items: center; margin: 8px 0; }
+.qr { width: min(78vw, 320px); height: auto; border-radius: var(--r-md); }
+.qr-bg { fill: #ffffff; } .qr-fg { fill: #000000; }
+.imp-paste { margin: 4px 0 10px; }

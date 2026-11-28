@@ -467,9 +467,10 @@ export function historyStats(state, today, months = 6) {
 
 /* ---------- Dela som text / importera text ---------- */
 // Rad: "- 2 Mjölk", "✓ 500 g Köttfärs", "- Jeans (strl 32)". Rubriker utan "- "/"✓ " hoppas över vid import.
-export const itemLine = (it, name = it.name) => `${it.done ? '✓' : '-'} ${qtyText(it) ? qtyText(it) + ' ' : ''}${name}${it.note ? ` (${it.note})` : ''}`;
+export const itemLine = (it, name = it.name) => `${it.done ? '✓' : '☐'} ${qtyText(it) ? qtyText(it) + ' ' : ''}${name}${it.note ? ` (${it.note})` : ''}`;
 export function listText(list, store, catName = (c) => catById(c).name, itemName = (it) => it.name) {
-  const out = [list.name + (store && store.name !== list.name ? ` – ${store.name}` : '')];
+  const n = list.items.length, k = list.items.filter((x) => !x.done).length;
+  const out = [`${store?.icon || '🛒'} ${list.name}${store && store.name !== list.name ? ` – ${store.name}` : ''}`, `${n - k}/${n} ✓`];
   for (const g of [...groups(list, store, false), ...groups(list, store, true)]) {
     out.push('', `${catById(g.cat).icon} ${catName(g.cat)}`);
     for (const it of g.items) out.push(itemLine(it, itemName(it)));
@@ -478,7 +479,12 @@ export function listText(list, store, catName = (c) => catById(c).name, itemName
 }
 // Text → [{ name, n?, unit?, note?, done? }]. Har texten rader med "- ", "• ", "* ", "✓ " eller "[x] " räknas bara de som varor.
 export function parseLines(text) {
-  const lines = String(text || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 400);
+  let lines = String(text || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 400);
+  // En enda rad med komman eller semikolon (t.ex. från ett sms): "mjölk, bröd, 6 ägg" → en vara per del.
+  if (lines.length === 1 && /[,;]/.test(lines[0]) && !/\(/.test(lines[0])) lines = lines[0].split(/\s*[,;]\s*/).filter(Boolean);
+  // "Mjölk x2" / "2x mjölk" / "2 × mjölk" → "2 mjölk"
+  lines = lines.map((x) => x.replace(/^(.*\S)\s+[x×](\d{1,3})$/i, (m0, a, b) => { const mk = /^(?:[-•*–·▪◦☐□▢☑✅✓✔]|\[[ xX]\])\s*/u.exec(a)?.[0] || ''; return mk + b + ' ' + a.slice(mk.length); })
+    .replace(/^((?:[-•*–·▪◦☐□▢☑✅✓✔]|\[[ xX]\])?\s*)(\d{1,3})\s*[x×]\s+/iu, '$1$2 '));
   const mark = /^(?:[-•*–·▪◦☐□▢☑✅]|✓|✔|\[[ xX]\]|\d{1,3}[.)](?=\s))\s*/u;   // punkter, kryssrutor och 1. 2) från anteckningsappar
   const marked = lines.some((x) => mark.test(x));
   const out = [];

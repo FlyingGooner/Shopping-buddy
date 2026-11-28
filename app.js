@@ -4,6 +4,7 @@ import { save, loadFailed, cleanText, parseEntry, lookup, guessCat, rememberOwn,
   trashList, restoreList, purgeTrash, saveTemplate, applyTemplate, importLines, listText, catById, storeOrder, left, activeLists, roomFor, norm, validDate,
   addDays, nextSaturday, STARTERS, applyStarter, COLOR_IDS, TYPE_IDS, TYPES, CAT_IDS, UNITS, TRASH_DAYS, LIM, NAME_CHARS, STORE_CHARS, NOTE_CHARS, STORAGE_QUOTA, storageUsed } from './store.js';
 import { today, S, setOpen, el, cur, itemName } from './ui.js';
+import { qrMatrix } from './qr.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
 import { viewLists, viewNewList, QUICK } from './views/lists.js';
 import { viewList, addResults, results, suggest, itemGroups, suggBox } from './views/list.js';
@@ -243,7 +244,7 @@ const listName = (l) => l.name;
 
 /* ---------- Klick: en hanterare, data-act på elementet ---------- */
 let longFired = false;
-app.addEventListener('click', (ev) => {
+app.addEventListener('click', async (ev) => {
   const t = ev.target.closest('[data-act]');
   if (!t || (S.navPending && ev.isTrusted)) return;
   if (longFired) { longFired = false; ev.preventDefault(); return; }
@@ -359,6 +360,27 @@ app.addEventListener('click', (ev) => {
       return;
     }
     case 'lshare': if (!l) return; share(listText(l, storeOf(S.state, l), (c) => self.I18N.tr(catById(c).name), itemName), l.name); return;
+    case 'lqr': {   // QR-kod av listan som text, ritad lokalt som SVG (rutor som <rect>, inga style-attribut)
+      if (!l) return;
+      const q = qrMatrix(listText(l, storeOf(S.state, l), (c) => self.I18N.tr(catById(c).name), itemName)), box = document.getElementById('qr-box');
+      box.replaceChildren();
+      errText('qr-text', q ? self.I18N.tr('Skanna med kameran i en annan telefon. Texten kan klistras in under Importera text.') : self.I18N.tr('Listan är för lång för en QR-kod – använd Dela som text.'));
+      if (q) {
+        const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), b = 4, n = q.size + b * 2;
+        svg.setAttribute('viewBox', `0 0 ${n} ${n}`); svg.setAttribute('class', 'qr'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', self.I18N.tr('QR-kod'));
+        const bg = document.createElementNS(NS, 'rect'); bg.setAttribute('width', n); bg.setAttribute('height', n); bg.setAttribute('class', 'qr-bg'); svg.append(bg);
+        let d = '';
+        for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.get(x, y)) d += `M${x + b} ${y + b}h1v1h-1z`;
+        const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); path.setAttribute('class', 'qr-fg'); svg.append(path);
+        box.append(svg);
+      }
+      document.getElementById('qr-dialog').showModal(); return;
+    }
+    case 'imppaste': {   // Klistra in från urklipp (andra appar); fungerar inte i alla webbläsare – då klistrar man in själv
+      try { const t = await navigator.clipboard.readText(); const ta = document.getElementById('imp-text'); if (ta && t) { ta.value = (ta.value ? ta.value + '\n' : '') + t; ta.focus(); } }
+      catch { snackbar('Kunde inte läsa urklipp – håll inne i fältet och välj Klistra in', null, null, 3500); }
+      return;
+    }
     case 'impopen': S.imp = true; render(); document.getElementById('imp-text')?.focus(); return;
     case 'impclose': S.imp = false; break;
     case 'impdo': {

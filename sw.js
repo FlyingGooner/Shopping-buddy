@@ -2,7 +2,7 @@
 // Raderar bara egna 'sb-'-cacher: apparna delar origin på GitHub Pages.
 importScripts('version.js');
 const CACHE_VERSION = 'sb-' + self.APP_VERSION;
-const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'store.js', 'ui.js', 'nav.js', 'views/lists.js', 'views/list.js', 'views/shop.js', 'views/history.js', 'views/settings.js', 'views/data.js', 'views/trash.js',
+const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'store.js', 'ui.js', 'nav.js', 'qr.js', 'views/lists.js', 'views/list.js', 'views/shop.js', 'views/history.js', 'views/settings.js', 'views/data.js', 'views/trash.js',
   'version.js', 'i18n.js', 'i18n-en.js', 'install.js', 'backup.js', 'data/items.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'docs/manual/install-android.png', 'docs/manual/install-ios.png', 'docs/manual/install-android-en.png', 'docs/manual/install-ios-en.png'];

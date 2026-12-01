@@ -671,7 +671,7 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('error', () => { if (!app.childElementCount) render(); });
 
 purgeTrash(S.state, today());
-go(location.hash.slice(1), false);
+go((performance.getEntriesByType('navigation')[0]?.type === 'reload') ? location.hash.slice(1) : 'lists', false);   // 2026-12-01: ny start → alltid vänstra fliken; bara omladdning (språkbyte, ny version) behåller fliken
 initData({ persist, render, status, snackbar, view: () => view });
 setTimeout(maybeAskBackup, 800);
 

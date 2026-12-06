@@ -12,7 +12,7 @@ function helpCard() {
   return wrap;
 }
 const APPS = [
-  ['Fitness buddy', 'simple-nutrition'], ['Budget buddy', 'budget-buddy'], ['Football, not soccer', 'Football-not-soccer'], ['Shopping buddy', 'Shopping-buddy', 'shopping-buddy.html'], ['Task buddy', 'Stress-control'], ['Power buddy', 'Power-buddy', '', 'power-buddy.html'],
+  ['Fitness buddy', 'simple-nutrition'], ['Budget buddy', 'budget-buddy'], ['Football, not soccer', 'Football-not-soccer'], ['Shopping buddy', 'Shopping-buddy', 'shopping-buddy.html'], ['Task buddy', 'Stress-control'], ['Power buddy', 'Power-buddy', '', 'power-buddy.html'], ['Template', 'Template', '', 'template.html'],
 ];
 function appsCard(sec) {
   return sec('apps', 'Alla mina appar', 'Öppna, ladda ner, GitHub', el('div', { class: 'dl-src' },

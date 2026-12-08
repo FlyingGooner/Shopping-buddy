@@ -11,15 +11,9 @@ function helpCard() {
   if (sec) { sec.querySelector('h2')?.remove(); wrap.append(...sec.childNodes); }
   return wrap;
 }
-const APPS = [
-  ['Fitness buddy', 'simple-nutrition'], ['Budget buddy', 'budget-buddy'], ['Football, not soccer', 'Football-not-soccer'], ['Shopping buddy', 'Shopping-buddy', 'shopping-buddy.html'], ['Task buddy', 'Stress-control'], ['Power buddy', 'Power-buddy', '', 'power-buddy.html'], ['Template', 'Template', '', 'template.html'],
-];
 function appsCard(sec) {
   return sec('apps', 'Alla mina appar', 'Öppna, ladda ner, GitHub', el('div', { class: 'dl-src' },
-    APPS.map(([name, repo, own, file]) => el('div', { class: 'dl-app' }, el('b', { 'data-no-tr': '', text: name + (own ? '' : '') }), own ? el('span', { class: 'muted small', text: '(den här)' }) : null,
-      Object.assign(el('a', { class: 'link', target: '_blank', rel: 'noopener', text: 'Öppna' }), { href: `https://flyinggooner.github.io/${repo}/` }),
-      Object.assign(el('a', { class: 'link', download: own || file || `${repo}.html`, text: 'Ladda ner (HTML)' }), { href: own || `https://flyinggooner.github.io/${repo}/${file || `${repo}.html`}` }),
-      Object.assign(el('a', { class: 'link', rel: 'noopener', target: '_blank', text: 'GitHub' }), { href: `https://github.com/FlyingGooner/${repo}` }))),
+    self.appsRows('Shopping-buddy'),
     el('p', { class: 'small', text: 'Spara som app: Android (Chrome) – tryck ⋮ och välj Installera app. iPhone (Safari) – tryck Dela och välj Lägg till på hemskärmen.' }),
     el('p', { class: 'muted small', text: 'Ladda ner (HTML) ger hela appen i en enda fil som du öppnar i webbläsaren, även utan nät. Den sparar sin data för sig – flytta data dit med en backup-fil.' })));
 }

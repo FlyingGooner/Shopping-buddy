@@ -88,6 +88,18 @@ T.test('ändra vara: anteckning och antal', async () => {
   const it = listByName('Coop').items.find((x) => x.id === id);
   T.eq([it.note, it.n], ['ekologiska', 6]);
 });
+T.test('pris på en vara ger summa i listans rubrik (2026-12-08)', async () => {
+  const id = listByName('Coop').items.find((x) => x.name === 'Bananer').id;
+  await act('iedit', id);
+  change(q('[data-act="iprice"]'), 'abc'); await T.wait();
+  T.eq(q('[data-act="iprice"]').value, '', 'skräp ignoreras');
+  change(q('[data-act="iprice"]'), '24,90'); await T.wait();
+  T.eq(listByName('Coop').items.find((x) => x.id === id).p, 2490);
+  await act('iclose');
+  T.ok(/24,90 kr/.test(q(`.item-li[data-id="${id}"] .item-price`).textContent), 'pris i raden');
+  T.ok(/≈ 24,90 kr/.test(q('.list-sum').textContent), 'summa i rubriken');
+  T.ok(!q('[data-act="qrscan"]') || typeof BarcodeDetector === 'function', 'QR-knappen bara med BarcodeDetector');
+});
 T.test('Bakåt stänger listan innan fliken byts', async () => {
   await tab('history'); await tab('lists');
   await act('lopen', listByName('Coop').id);
@@ -146,7 +158,8 @@ T.test('dela som text och importera text ger samma varor', async () => {
   await act('lclose'); await act('nlopen'); q('#nl-name').value = 'Kopia'; await act('nlcreate');
   await act('impopen');
   q('#imp-text').value = clip; await act('impdo');
-  const strip = (a) => a.map(({ ref, ...x }) => Object.fromEntries(Object.entries(x).sort())).sort((x, y) => x.name.localeCompare(y.name));
+  // priset (p) följer inte med i texten (2026-12-08)
+  const strip = (a) => a.map(({ ref, p, ...x }) => Object.fromEntries(Object.entries(x).sort())).sort((x, y) => x.name.localeCompare(y.name));
   T.eq(strip(listByName('Kopia').items.map(({ id, ...x }) => x)), strip(before));
   await act('leditopen'); await act('ldel');
   T.ok(!listByName('Kopia') && stored().trash.some((l) => l.name === 'Kopia'), 'i papperskorgen');

@@ -29,7 +29,7 @@ Kategori-id (fast lista, ikon och namn i `CATS` i `store.js`): `produce` Frukt &
 | `date?` | Datum listan gäller. |
 | `c`, `u` | Skapad och senast ändrad (`u ≥ c`). |
 | `x?` | Klar datum: listan ligger i Historik. |
-| `items` | ≤ 200 varor: `{ id, name ≤ 60, cat, n?: antal > 0 (≤ 100 000), unit?: st \| g \| kg \| l \| dl \| förp (bara med n), note? ≤ 80, done?: 1, ref?: katalog-id }`. Okänd kategori → `other`, okänd `ref` → tas bort. |
+| `items` | ≤ 200 varor: `{ id, name ≤ 60, cat, n?: antal > 0 (≤ 100 000), unit?: st \| g \| kg \| l \| dl \| förp (bara med n), note? ≤ 80, p?: pris för raden i öre (heltal 1–10 000 000, 2026-12-08), done?: 1, ref?: katalog-id }`. Okänd kategori → `other`, okänd `ref` → tas bort. |
 
 Köphistoriken för förslagen räknas fram ur klara listor (avbockade varor), inget extra lagras.
 
@@ -46,7 +46,7 @@ Köphistoriken för förslagen räknas fram ur klara listor (avbockade varor), i
 { "version": 1,
   "stores": [{ "id": "s1", "name": "Coop", "type": "food", "icon": "🛒", "color": "green", "order": ["bread", "produce"] }],
   "lists": [{ "id": "l1", "name": "Coop", "store": "s1", "date": "2026-11-29", "c": "2026-11-28", "u": "2026-11-28",
-    "items": [{ "id": "i1", "name": "Mjölk", "cat": "dairy", "n": 2, "ref": "mjolk" }, { "id": "i2", "name": "Bröd", "cat": "bread", "done": 1 }] }],
+    "items": [{ "id": "i1", "name": "Mjölk", "cat": "dairy", "n": 2, "ref": "mjolk" }, { "id": "i2", "name": "Bröd", "cat": "bread", "p": 3290, "done": 1 }] }],
   "own": [{ "id": "o1", "name": "Kardemumma hel", "cat": "pantry" }],
   "tpls": [{ "id": "t1", "name": "Tacokväll", "items": [{ "name": "Tortillabröd", "cat": "bread" }, { "name": "Köttfärs", "cat": "meat", "n": 500, "unit": "g" }] }],
   "hidden": ["pets"], "backup": { "remind": "month" } }

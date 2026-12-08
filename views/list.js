@@ -1,6 +1,6 @@
 // Vy: en lista (lager ovanpå Listor/Historik). Lägg till med sökning och förslag, varor per kategori i butikens ordning,
 // avbockat längst ner. Underlager: Ändra lista, ändra vara, fråga kategori, Klar, Importera text.
-import { norm, parseEntry, storeOf, groups, search, suggestions, qtyText, catById, CATS, UNITS, TYPES, activeLists, left, listIcon, NAME_CHARS, NOTE_CHARS } from '../store.js';
+import { norm, parseEntry, storeOf, groups, search, suggestions, qtyText, catById, CATS, UNITS, TYPES, activeLists, left, listIcon, NAME_CHARS, NOTE_CHARS, listSum, priceText } from '../store.js';
 import { S, el, cur, today, dayDate, shortDate, itemName, isEn, storeClass } from '../ui.js';
 
 const typeOf = (l) => storeOf(S.state, l)?.type || 'food';
@@ -28,6 +28,12 @@ export function addResults() {
 export const results = () => { const l = cur(); return l ? search(S.state, S.q.replace(QTY_RE, ''), typeOf(l), 8) : []; };
 export const suggest = () => { const l = cur(); return l ? suggestions(S.state, l, today()) : []; };
 
+// Summa (2026-12-08): "≈ 245 kr" när några varor har pris; "kvar 120 kr" när något är avbockat.
+export function sumText(l) {
+  const s = listSum(l);
+  if (!s.priced) return '';
+  return `≈ ${priceText(s.sum)}${s.left !== s.sum && !l.x ? ` (kvar ${priceText(s.left)})` : ''}`;
+}
 function itemRow(it, big = false, act = 'itog') {
   const q = qtyText(it), sel = act === 'isel', on = sel ? S.sel.includes(it.id) : !!it.done;
   return el('li', { class: 'item-li' + (it.done ? ' done' : '') + (sel ? ' sel' + (on ? ' on' : '') : ''), 'data-id': it.id },
@@ -35,7 +41,8 @@ function itemRow(it, big = false, act = 'itog') {
       el('span', { class: 'item-box', 'aria-hidden': 'true', text: on ? '✓' : '' }),
       el('span', { class: 'item-main' },
         el('span', { class: 'item-name', 'data-no-tr': '' }, q ? el('b', { class: 'item-qty', text: q + ' ' }) : null, itemName(it)),
-        it.note ? el('small', { class: 'item-note', 'data-no-tr': '', text: it.note }) : null)),
+        it.note ? el('small', { class: 'item-note', 'data-no-tr': '', text: it.note }) : null),
+      it.p ? el('span', { class: 'item-price', text: priceText(it.p) }) : null),
     big || sel ? null : el('button', { class: 'icon sm', 'data-act': 'iedit', 'data-id': it.id, 'aria-label': `Ändra: ${itemName(it)}`, text: '⋯' }));
 }
 export function itemGroups(l, big = false, act = 'itog') {
@@ -65,7 +72,8 @@ export function viewList() {
     el('button', { class: 'icon', 'data-act': 'lclose', 'aria-label': 'Stäng', text: '✕' }),
     el('span', { class: 'list-icon tile', 'aria-hidden': 'true', text: listIcon(S.state, l) }),
     el('div', { class: 'head-main' }, el('h1', { class: 'add-title', 'data-no-tr': '', text: l.name }),
-      meta || n ? el('small', { class: 'muted' }, meta, n && !l.x ? el('span', {}, meta ? ' · ' : '', el('span', { class: 'nowrap left-n', text: `${left(l)} av ${n} kvar` })) : null) : null),
+      meta || n ? el('small', { class: 'muted' }, meta, n && !l.x ? el('span', {}, meta ? ' · ' : '', el('span', { class: 'nowrap left-n', text: `${left(l)} av ${n} kvar` })) : null,
+        sumText(l) ? el('span', {}, meta || (n && !l.x) ? ' · ' : '', el('span', { class: 'nowrap list-sum', text: sumText(l) })) : null) : null),
     l.x ? null : el('button', { class: 'link', 'data-act': 'leditopen', 'aria-pressed': String(S.ledit), text: S.ledit ? 'Klar' : 'Ändra' }));
   if (l.x) return el('section', { class: 'card layer list-view' }, head, itemGroups(l, false, 'none'),
     el('div', { class: 'list-actions' },
@@ -137,6 +145,7 @@ function viewItem(l) {
       el('label', { class: 'field' }, el('span', { text: 'Antal' }), el('input', { type: 'text', inputmode: 'decimal', maxlength: 9, value: it.n != null ? String(it.n).replace('.', ',') : '', 'data-act': 'iqty', id: 'i-qty', autocomplete: 'off' })),
       el('label', { class: 'field' }, el('span', { text: 'Enhet' }), el('select', { 'data-act': 'iunit' }, UNITS.map((u) => el('option', { value: u, selected: (it.unit || 'st') === u, text: u }))))),
     el('label', { class: 'field' }, el('span', { text: 'Anteckning' }), el('input', { type: 'text', maxlength: NOTE_CHARS, value: it.note || '', placeholder: 'T.ex. blå, strl 32', 'data-act': 'inote', autocomplete: 'off' })),
+    el('label', { class: 'field' }, el('span', { text: 'Pris (kr, valfritt)' }), el('input', { type: 'text', inputmode: 'decimal', maxlength: 10, value: it.p ? priceText(it.p).replace(' kr', '') : '', placeholder: 'T.ex. 24,90', 'data-act': 'iprice', autocomplete: 'off' })),
     el('label', { class: 'field' }, el('span', { text: 'Kategori' }), el('select', { 'data-act': 'icat' }, CATS.map((c) => el('option', { value: c.id, selected: it.cat === c.id, text: `${c.icon} ${c.name}` })))),
     el('label', { class: 'field' }, el('span', { text: 'Flytta till' }), el('select', { 'data-act': 'imove' }, el('option', { value: '', text: '–' }),
       others.map((x) => el('option', { value: x.id, 'data-no-tr': '', text: x.name })), el('option', { value: '+', text: '+ Ny lista' }))),
@@ -166,11 +175,15 @@ function viewFinish(l) {
       el('button', { class: 'btn-text', 'data-act': 'fonly', text: 'Bara klar – låt dem stå kvar' })));
 }
 
+// Läs QR-kod (2026-12-08): kameran och webbläsarens egen BarcodeDetector (Chrome på Android). Bilden lämnar aldrig telefonen.
+export const canScan = () => typeof self.BarcodeDetector === 'function' && !!navigator.mediaDevices?.getUserMedia;
 function viewImport(l) {
   return el('section', { class: 'card layer' },
     el('div', { class: 'add-top' }, el('button', { class: 'icon', 'data-act': 'impclose', 'aria-label': 'Stäng', text: '✕' }), el('h1', { class: 'add-title', text: 'Importera text' })),
     el('p', { class: 'muted small', text: 'Klistra in en lista från ett sms, anteckningar eller en annan app – en vara per rad eller med komman. Punkter, kryssrutor, antal (2 mjölk, mjölk x2) och anteckningar förstås, och varje vara får en kategori.' }),
-    el('button', { class: 'btn-tonal pill imp-paste', 'data-act': 'imppaste', text: 'Klistra in från urklipp' }),
+    el('div', { class: 'chips' }, el('button', { class: 'btn-tonal pill imp-paste', 'data-act': 'imppaste', text: 'Klistra in från urklipp' }),
+      canScan() ? el('button', { class: 'btn-tonal pill', 'data-act': 'qrscan', text: '📷 Läs QR-kod' }) : null),
+    el('div', { id: 'qr-scan', class: 'qr-scan', hidden: true }),
     el('textarea', { id: 'imp-text', rows: 8, autocomplete: 'off', placeholder: '2 mjölk\nbröd\ntandkräm' }),
     el('div', { class: 'row-actions end' }, el('button', { class: 'btn-text', 'data-act': 'impclose', text: 'Avbryt' }), el('button', { class: 'btn-filled pill', 'data-act': 'impdo', text: 'Lägg till' })));
 }

@@ -101,6 +101,6 @@ Köphistoriken för förslagen räknas fram ur klara listor (`x`), inget extra l
 
 ## Framtida idéer
 - **Streckkod** via kameran (BarcodeDetector) mot Open Food Facts / Open Beauty Facts – kräver ett nätverksundantag som U6 i Football, därför inte i första versionen.
-- **Pris per vara** och summa per lista, och koppling till Budget buddy (kategori Mat).
-- **Delad lista** utan server: dela som text eller QR-kod som den andra telefonen läser in.
-- **Hämta ingredienser från Fitness buddy-rätter** (samma telefon, via export/import).
+- **Koppling till Budget buddy** (kategori Mat). Pris per vara och summa per lista finns sedan 2026-12-08 (`p` i öre).
+- **Delad lista** utan server: dela som text eller QR-kod; sedan 2026-12-08 läser Importera text QR-koden med kameran (BarcodeDetector, där webbläsaren har den).
+- **Ingredienser från Fitness buddy-rätter:** sedan 2026-12-08 via 🛒 Kopiera som inköpslista i Fitness buddy och Importera text här.

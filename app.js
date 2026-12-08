@@ -2,7 +2,7 @@
 // Bakåt-logik i nav.js. Samma struktur som Task buddy (Stress-control/app.js). Rendering: el()/textContent – aldrig innerHTML.
 import { save, loadFailed, cleanText, parseEntry, lookup, guessCat, rememberOwn, addItem, newList, newStore, storeOf, finishList, moveItems, copyList,
   trashList, restoreList, purgeTrash, saveTemplate, applyTemplate, importLines, listText, catById, storeOrder, left, activeLists, roomFor, norm, validDate,
-  addDays, nextSaturday, COLOR_IDS, TYPE_IDS, TYPES, CAT_IDS, UNITS, TRASH_DAYS, LIM, NAME_CHARS, STORE_CHARS, NOTE_CHARS, STORAGE_QUOTA, storageUsed } from './store.js';
+  addDays, nextSaturday, parsePrice, priceText, COLOR_IDS, TYPE_IDS, TYPES, CAT_IDS, UNITS, TRASH_DAYS, LIM, NAME_CHARS, STORE_CHARS, NOTE_CHARS, STORAGE_QUOTA, storageUsed } from './store.js';
 import { today, S, setOpen, el, cur, itemName } from './ui.js';
 import { qrMatrix } from './qr.js';
 import { topLayer, layerDepth, closeTop } from './nav.js';
@@ -53,6 +53,43 @@ function snackbar(text, actionText, action, ms = CONFIG.undoMs) {
   clearTimeout(snackTimer);
   if (ms) snackTimer = setTimeout(() => { bar.hidden = true; }, ms);
 }
+// QR-läsning (2026-12-08): kameran visas i #qr-scan tills en QR-kod hittas; texten läggs i Importera text.
+let scan = null;
+function stopScan() {
+  if (!scan) return;
+  clearTimeout(scan.timer); scan.stream?.getTracks().forEach((t) => t.stop()); scan = null;
+  const box = document.getElementById('qr-scan'); if (box) { box.replaceChildren(); box.hidden = true; }
+}
+async function startScan() {
+  const box = document.getElementById('qr-scan'); if (!box || scan) return;
+  const video = el('video', { class: 'qr-video', autoplay: true, muted: true, playsinline: true });
+  box.replaceChildren(video, el('p', { class: 'muted small', text: 'Rikta kameran mot QR-koden.' }), el('button', { class: 'btn-text', 'data-act': 'qrstop', text: 'Avbryt' }));
+  box.hidden = false;
+  const me = scan = { stream: null, timer: 0 };
+  try {
+    me.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    if (scan !== me) { me.stream.getTracks().forEach((t) => t.stop()); return; }
+    video.srcObject = me.stream; await video.play().catch(() => {});
+    const det = new self.BarcodeDetector({ formats: ['qr_code'] });
+    const tick = async () => {
+      if (scan !== me) return;
+      const codes = await det.detect(video).catch(() => []);
+      const raw = codes.find((c) => typeof c.rawValue === 'string' && c.rawValue.trim())?.rawValue;
+      if (raw) {
+        stopScan();
+        const ta = document.getElementById('imp-text');
+        if (ta) { ta.value = (ta.value ? ta.value + '\n' : '') + raw.slice(0, 20000); ta.focus(); }
+        return;
+      }
+      me.timer = setTimeout(tick, 250);
+    };
+    tick();
+  } catch {
+    stopScan();
+    snackbar(self.I18N.tr('Kameran gick inte att starta. Klistra in texten i stället.'), null, null, 4000);
+  }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopScan(); });
 const undoTo = (before) => () => { S.state = JSON.parse(before); persist(); render(); };
 function withUndo(label, change) {
   const before = JSON.stringify(S.state);
@@ -82,6 +119,7 @@ const VIEWS = {
 let view = CONFIG.startView;
 // Aldrig blank skärm: ett fel i en vy ger en felruta med väg vidare.
 function render() {
+  stopScan();   // en omritning tar bort kameran (t.ex. Bakåt från Importera text)
   app.dataset.view = view;
   try { app.replaceChildren(...[VIEWS[view]()].flat(Infinity).filter(Boolean)); }
   catch (e) {
@@ -392,7 +430,9 @@ app.addEventListener('click', async (ev) => {
       return;
     }
     case 'impopen': S.imp = true; render(); document.getElementById('imp-text')?.focus(); return;
-    case 'impclose': S.imp = false; break;
+    case 'impclose': stopScan(); S.imp = false; break;
+    case 'qrscan': startScan(); return;
+    case 'qrstop': stopScan(); return;
     case 'impdo': {
       const txt = document.getElementById('imp-text')?.value || ''; if (!l) return;
       const before = JSON.stringify(S.state), n = importLines(S.state, l, txt);
@@ -538,6 +578,12 @@ app.addEventListener('change', (ev) => {
       t.value = it.n ? String(it.n).replace('.', ',') : ''; touch(il); persist(); return;
     }
     case 'iunit': { if (!it || !UNITS.includes(t.value)) return; if (t.value === 'st') delete it.unit; else { it.unit = t.value; it.n ||= 1; } touch(il); persist(); render(); return; }
+    case 'iprice': {   // 2026-12-08: pris för raden; ogiltigt → gamla värdet
+      if (!it) return; const v = parsePrice(t.value);
+      if (v === undefined) { t.value = it.p ? priceText(it.p).replace(' kr', '') : ''; return; }
+      if (v === null) delete it.p; else it.p = v;
+      t.value = it.p ? priceText(it.p).replace(' kr', '') : ''; touch(il); persist(); return;
+    }
     case 'inote': { if (!it) return; const v = cleanText(t.value, NOTE_CHARS); if (v) it.note = v; else delete it.note; touch(il); persist(); return; }
     case 'icat': { if (!it || !CAT_IDS.includes(t.value)) return; it.cat = t.value; rememberOwn(S.state, it.name, t.value); touch(il); persist(); return; }
     case 'imove': {

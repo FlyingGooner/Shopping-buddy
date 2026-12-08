@@ -152,3 +152,10 @@ I18N.add({
   [/^(\d+) avbockade varor togs bort$/, '$1 ticked items removed'],
   [/^Högst (\d+) mallar$/, 'At most $1 templates'],
 ]);
+I18N.add({
+  '📷 Läs QR-kod': '📷 Scan QR code', 'Rikta kameran mot QR-koden.': 'Point the camera at the QR code.', 'Avbryt': 'Cancel',
+  'Kameran gick inte att starta. Klistra in texten i stället.': 'The camera could not start. Paste the text instead.',
+  'Pris (kr, valfritt)': 'Price (kr, optional)', 'T.ex. 24,90': 'E.g. 24.90',
+}, [
+  [/^≈ (.+) kr \(kvar (.+) kr\)$/, '≈ $1 kr ($2 kr left)'],
+]);

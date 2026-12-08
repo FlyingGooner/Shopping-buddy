@@ -64,6 +64,23 @@ export function defaults() {
 export const TRASH_DAYS = [7, 30, 90, 0];
 
 /* ---------- Validering ---------- */
+// Pris (2026-12-08): heltal i öre, 1 öre – 100 000 kr, för hela raden.
+export const okPrice = (p) => Number.isInteger(p) && p > 0 && p <= 10000000;
+// Listans summa: { sum, left } i öre (left = ej avbockat) och priced = antal rader med pris.
+export function listSum(l) {
+  let sum = 0, left = 0, priced = 0;
+  for (const it of l.items) if (okPrice(it.p)) { sum += it.p; priced++; if (!it.done) left += it.p; }
+  return { sum, left, priced };
+}
+// "12,50" / "12.5" / "12 kr" → öre; tomt → null; ogiltigt → undefined.
+export function parsePrice(v) {
+  const t = String(v ?? '').replace(/\s|kr/gi, '').replace(',', '.');
+  if (!t) return null;
+  if (!/^\d{1,6}(\.\d{1,2})?$/.test(t)) return undefined;
+  const p = Math.round(Number(t) * 100);
+  return okPrice(p) ? p : undefined;
+}
+export const priceText = (p) => (p % 100 ? (p / 100).toFixed(2).replace('.', ',') : String(p / 100)) + ' kr';
 const okNum = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0 && n <= 100000;
 function cleanItem(it, withId = true) {
   if (!isObj(it)) return null;
@@ -73,6 +90,7 @@ function cleanItem(it, withId = true) {
   if (okNum(it.n)) out.n = Math.round(it.n * 1000) / 1000;
   if (UNITS.includes(it.unit) && out.n) out.unit = it.unit;
   const note = cleanText(it.note, NOTE_CHARS); if (note) out.note = note;
+  if (okPrice(it.p)) out.p = it.p;   // pris för raden i öre (2026-12-08), valfritt
   if (withId && it.done) out.done = 1;
   if (withId && okId(it.ref) && catalogue().some((x) => x.id === it.ref)) out.ref = it.ref;
   return out;
@@ -306,6 +324,7 @@ export function addItem(list, entry) {
     else if ((ex.unit || '') === (entry.unit || '')) ex.n = Math.round(((ex.n || 1) + (entry.n || 1)) * 1000) / 1000;
     else if (entry.n) { ex.n = entry.n; if (entry.unit) ex.unit = entry.unit; else delete ex.unit; }
     if (entry.note) ex.note = cleanText(entry.note, NOTE_CHARS);
+    if (okPrice(entry.p) && !ex.p) ex.p = entry.p;
     return { item: ex, merged: true };
   }
   if (list.items.length >= LIM.items) return null;
@@ -338,14 +357,14 @@ export function finishList(state, list, today) { list.x = today; list.u = today;
 // Ej avbockade varor flyttas till en annan (eller ny) lista – från den klara listan tas de bort.
 export function moveItems(from, to, items) {
   let n = 0;
-  for (const it of items) { const r = addItem(to, { name: it.name, cat: it.cat, n: it.n, unit: it.unit, note: it.note, ref: it.ref }); if (r) { from.items = from.items.filter((x) => x !== it); n++; } }
+  for (const it of items) { const r = addItem(to, { name: it.name, cat: it.cat, n: it.n, unit: it.unit, note: it.note, ref: it.ref, p: it.p }); if (r) { from.items = from.items.filter((x) => x !== it); n++; } }
   return n;
 }
 // Handla igen: en ny lista med samma butik och samma varor, inget avbockat.
 export function copyList(state, list, today) {
   const l = newList(state, { name: list.name, store: list.store }, today);
   if (!l) return null;
-  for (const it of list.items) addItem(l, { name: it.name, cat: it.cat, n: it.n, unit: it.unit, note: it.note, ref: it.ref });
+  for (const it of list.items) addItem(l, { name: it.name, cat: it.cat, n: it.n, unit: it.unit, note: it.note, ref: it.ref, p: it.p });
   return l;
 }
 export function trashList(state, list, today) {
@@ -513,7 +532,7 @@ export const EXPORT_README = 'Backup från Shopping buddy. Ändra bara inom "dat
 export const EXPORT_SCHEMA = {
   version: `tal, ${VERSION}`,
   stores: `butiker: lista { id, name ≤ ${STORE_CHARS}, type: ${TYPE_IDS.join(' | ')}, icon ≤ 4 tecken, color?: ${COLOR_IDS.join(' | ')}, order?: [kategori-id] (gångordning) }, ≤ ${LIM.stores}`,
-  lists: `inköpslistor: lista { id, name ≤ ${NAME_CHARS}, store?: butik-id, date?: datum, c: skapad, u: ändrad, x?: klar datum (= i Historik), items: [{ id, name ≤ ${NAME_CHARS}, cat: kategori-id, n?: antal > 0, unit?: ${UNITS.join(' | ')}, note? ≤ ${NOTE_CHARS}, done?: 1, ref?: katalog-id }] (≤ ${LIM.items}) }, ≤ ${LIM.active} aktiva och ${LIM.done} klara (äldst rensas)`,
+  lists: `inköpslistor: lista { id, name ≤ ${NAME_CHARS}, store?: butik-id, date?: datum, c: skapad, u: ändrad, x?: klar datum (= i Historik), items: [{ id, name ≤ ${NAME_CHARS}, p?: pris för raden i öre (heltal 1–10 000 000), cat: kategori-id, n?: antal > 0, unit?: ${UNITS.join(' | ')}, note? ≤ ${NOTE_CHARS}, done?: 1, ref?: katalog-id }] (≤ ${LIM.items}) }, ≤ ${LIM.active} aktiva och ${LIM.done} klara (äldst rensas)`,
   own: `egna varor: lista { id, name ≤ ${NAME_CHARS}, cat: kategori-id }, ≤ ${LIM.own}`,
   tpls: `mallar: lista { id, name ≤ ${NAME_CHARS}, items: [{ name, cat, n?, unit?, note? }] }, ≤ ${LIM.tpls}`,
   hidden: `dolda kategorier: [kategori-id]. Kategori-id: ${CAT_IDS.join(' | ')}`,
@@ -525,7 +544,7 @@ export const EXPORT_SCHEMA = {
 export const EXPORT_EXAMPLE = {
   version: VERSION,
   stores: [{ id: 's1', name: 'Coop', type: 'food', icon: '🛒', color: 'green', order: ['bread', 'produce'] }],
-  lists: [{ id: 'l1', name: 'Coop', store: 's1', date: '2026-11-29', c: '2026-11-28', u: '2026-11-28', items: [{ id: 'i1', name: 'Mjölk', cat: 'dairy', n: 2, ref: 'mjolk' }, { id: 'i2', name: 'Bröd', cat: 'bread', done: 1 }] }],
+  lists: [{ id: 'l1', name: 'Coop', store: 's1', date: '2026-11-29', c: '2026-11-28', u: '2026-11-28', items: [{ id: 'i1', name: 'Mjölk', cat: 'dairy', n: 2, ref: 'mjolk' }, { id: 'i2', name: 'Bröd', cat: 'bread', p: 3290, done: 1 }] }],
   own: [{ id: 'o1', name: 'Kardemumma hel', cat: 'pantry' }],
   tpls: [{ id: 't1', name: 'Tacokväll', items: [{ name: 'Tortillabröd', cat: 'bread' }, { name: 'Köttfärs', cat: 'meat', n: 500, unit: 'g' }] }],
   hidden: ['pets'],

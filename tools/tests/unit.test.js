@@ -2,7 +2,7 @@
 // data/items.js är ett vanligt skript: det körs här med vm i globalt scope (self = globalThis), precis som i webbläsaren.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { defaults, validate, parseEntry, qtyText, search, lookup, guessCat, rememberOwn, addItem, newList, newStore, groups, storeOrder, moveCat, dateGroups,
+import { parsePrice, priceText, listSum, defaults, validate, parseEntry, qtyText, search, lookup, guessCat, rememberOwn, addItem, newList, newStore, groups, storeOrder, moveCat, dateGroups,
   shopList, finishList, moveItems, copyList, trashList, restoreList, purgeTrash, saveTemplate, applyTemplate, usualItems, paceItems, forgottenItems, suggestions,
   listText, parseLines, boughtCount, historyStats, addDays, validDate, cleanText, importLines, exportText, importText, nextSaturday, catalogue, CAT_IDS, LIM, VERSION } from '../../store.js';
 
@@ -289,4 +289,13 @@ T.test('Förbättring 8: klistra in från andra appar – komman, x2, numrerat',
   T.eq(parseLines('mjölk, bröd; 6 ägg').map((x) => [x.name, x.n || 0]), [['Mjölk', 0], ['Bröd', 0], ['Ägg', 6]]);
   T.eq(parseLines('• Mjölk x2\n• 3x bananer\n• Ost').map((x) => [x.name, x.n || 0]), [['Mjölk', 2], ['Bananer', 3], ['Ost', 0]]);
   T.eq(parseLines('1. Kaffe\n2) Te').map((x) => x.name), ['Kaffe', 'Te']);
+});
+T.test('pris per vara och summa per lista (2026-12-08)', () => {
+  T.eq([parsePrice('24,90'), parsePrice('12'), parsePrice(' 5 kr '), parsePrice(''), parsePrice('abc'), parsePrice('-3'), parsePrice('1,234')], [2490, 1200, 500, null, undefined, undefined, undefined]);
+  T.eq([priceText(2490), priceText(1200)], ['24,90 kr', '12 kr']);
+  const st = validate({ version: VERSION, lists: [{ id: 'l1', name: 'A', c: '2026-11-01', u: '2026-11-01', items: [
+    { id: 'i1', name: 'Mjölk', cat: 'dairy', p: 2490 }, { id: 'i2', name: 'Bröd', cat: 'bread', p: 3000, done: 1 }, { id: 'i3', name: 'Ost', cat: 'dairy', p: -5 }, { id: 'i4', name: 'Smör', cat: 'dairy', p: 1.5 }] }] });
+  const l = st.lists[0];
+  T.eq(l.items.map((x) => x.p ?? null), [2490, 3000, null, null], 'ogiltiga priser tas bort');
+  T.eq(listSum(l), { sum: 5490, left: 2490, priced: 2 });
 });

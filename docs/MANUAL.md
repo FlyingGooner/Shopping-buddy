@@ -22,6 +22,7 @@ Hjälp i appen (Inställningar → Hjälp och manual) byggs från den här filen
 - Det finns inga färdiga mallar – spara dina egna handlingar som mallar (se Klar, dela och mallar).
 - En vara som inte finns i katalogen frågar efter kategori en gång (med en gissning förvald). Appen kommer sedan ihåg den under Egna varor.
 - I en klädbutik visas kläder och skor först i sökningen, i en matbutik livsmedel. Det du brukar köpa kommer före annat som stämmer lika bra. En vara som redan står i listan märks med ”i listan”, och sist finns alltid Lägg till ”det du skrev”.
+- **Pris** (valfritt) under ⋯ på en vara: skriv vad raden kostar, t.ex. 24,90. Listans rubrik visar då summan (≈ 245 kr) och vad som är kvar att handla.
 
 ## Förslag
 - Under sökfältet står förslag som chips. Tryck på ett för att lägga till det – inget läggs till automatiskt.
@@ -37,6 +38,8 @@ Hjälp i appen (Inställningar → Hjälp och manual) byggs från den här filen
 - QR-kod visar listan som en QR-kod som skapas i telefonen (inget skickas iväg). Skanna den med en annan telefon och klistra in texten under Importera text. Mycket långa listor ryms inte – dela dem som text.
 - Importera text: klistra in en lista med en vara per rad eller med komman (mjölk, bröd, 6 ägg), eller tryck Klistra in från urklipp. Varje vara får en kategori; mjölk x2 och 2x mjölk blir 2 mjölk. Punkter, kryssrutor (☐ ☑) och numrering (1.) från anteckningsappar förstås; avkryssade rader blir avbockade.
 - Spara som mall sparar listans varor (t.ex. Tacokväll). Det går också i Historik: tryck Spara som mall under en klar handling. Mallarna står under sökfältet i varje lista: tryck för att lägga till alla varor.
+- I **Importera text** finns **📷 Läs QR-kod** på telefoner som kan läsa QR-koder i webbläsaren (Chrome på Android): rikta kameran mot QR-koden från en annan telefon så hamnar listan i rutan. Bilden lämnar aldrig telefonen.
+- Från Fitness buddy: tryck **🛒 Kopiera som inköpslista** i en rätt och klistra in under Importera text.
 
 ## Handla
 - Fliken Handla visar listan med dagens datum, annars den du senast öppnade, med stor text. Har du flera listor väljer du överst, eller sveper åt sidan för nästa lista. Rubriken och stapeln (i butikens färg) står kvar överst när du skrollar. Avbockat bleknar och hamnar sist. När allt är avbockat visas Klar! – flytta listan till Historik eller visa varorna igen.

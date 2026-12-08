@@ -22,6 +22,7 @@ The in-app Help (Settings → Help and manual) is built from this file with `nod
 - There are no ready-made templates – save your own shops as templates (see Done, share and templates).
 - An item that is not in the catalogue asks for a category once (with a guess preselected). The app then remembers it under Own items.
 - In a clothes store, clothes and shoes come first in the search; in a food store, groceries. What you usually buy comes before other equally good matches. An item already on the list is marked “in the list”, and last there is always Add “what you typed”.
+- **Price** (optional) under ⋯ on an item: type what the row costs, e.g. 24.90. The list header then shows the total (≈ 245 kr) and what is left to buy.
 
 ## Suggestions
 - Suggestions are shown as chips below the search field. Tap one to add it – nothing is added automatically.
@@ -37,6 +38,8 @@ The in-app Help (Settings → Help and manual) is built from this file with `nod
 - QR code shows the list as a QR code made on the phone (nothing is sent anywhere). Scan it with another phone and paste the text under Import text. Very long lists do not fit – share them as text.
 - Import text: paste a list with one item per line or separated by commas (milk, bread, 6 eggs), or tap Paste from clipboard. Every item gets a category; milk x2 and 2x milk become 2 milk. Bullets, checkboxes (☐ ☑) and numbering (1.) from notes apps are understood; checked lines become ticked off.
 - Save as template saves the list's items (e.g. Taco night). You can also do it in History: tap Save as template under a finished shop. Templates are shown below the search field in every list: tap to add all its items.
+- In **Import text** there is **📷 Scan QR code** on phones that can read QR codes in the browser (Chrome on Android): point the camera at the QR code from another phone and the list lands in the box. The image never leaves the phone.
+- From Fitness buddy: tap **🛒 Copy as shopping list** in a dish and paste it under Import text.
 
 ## Shop
 - The Shop tab shows the list with today's date, otherwise the one you opened last, in large text. With several lists you choose at the top, or swipe sideways for the next list. The heading and the bar (in the store's colour) stay at the top while you scroll. Ticked items fade and move last. When everything is ticked off you see Done! – move the list to History or show the items again.

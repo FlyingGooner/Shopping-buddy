@@ -1034,3 +1034,5 @@ main:has(.new-fab) { padding-bottom: 150px; }
 /* QR-läsning (2026-12-08) */
 .qr-scan { margin: 8px 0; text-align: center; }
 .qr-video { width: 100%; max-height: 50vh; border-radius: 16px; background: #000; object-fit: cover; }
+/* 2026-12-11: Handla-huvudet som frostat glas – ingen platt grå rand mot bakgrundens glöd. */
+.shop-top { background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border-radius: 0 0 var(--r-lg) var(--r-lg); }

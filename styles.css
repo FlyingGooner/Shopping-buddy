@@ -1042,6 +1042,8 @@ main:has(.new-fab) { padding-bottom: 150px; }
     --inverse-surface: #382e29; --inverse-on-surface: #feede5; --inverse-primary: #ffb786; --scrim: #000000;
     --shadow: #000000;
     --primary: #f57c00; --on-primary: #2e1500;   /* appens nyckelfärg (CLAUDE.md), övriga roller ur fröet */
+    --surface: #ffffff; --surface-bright: #ffffff; --surface-dim: #dcdcdf; --surface-container-lowest: #ffffff; --surface-container-low: #f7f7f8;
+    --surface-container: #f1f1f3; --surface-container-high: #ebebed; --surface-container-highest: #e5e5e8;   /* ljust tema: alltid vit bakgrund och neutrala grå ytor, ingen färgton (användarens beslut 2026-12-12) */
     --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
   }
   @media (prefers-color-scheme: dark) { :root {

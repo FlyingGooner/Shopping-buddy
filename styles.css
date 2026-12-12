@@ -523,13 +523,6 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
   -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: blur(10px) saturate(180%);
   border: 1px solid rgba(255,255,255,.45);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.18); }
-.tabbar::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 50%); }
-@media (prefers-color-scheme: dark) {
-  .tabbar { background: color-mix(in srgb, var(--surface-container) 30%, transparent); border-color: rgba(255,255,255,.14);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 24px rgba(0,0,0,.5); }
-  .tabbar::before { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0) 55%); }
-}
 .help img.shot { display: block; width: 100%; max-width: 390px; height: auto; margin: 4px 0 12px; border: 1px solid var(--outline-variant, #ccc); border-radius: 12px; }
 /* 2026-11-18: långa logganteckningar fälls ihop */
 .log-fold > summary { cursor: pointer; list-style: none; color: var(--fg); }
@@ -1036,3 +1029,32 @@ main:has(.new-fab) { padding-bottom: 150px; }
 .qr-video { width: 100%; max-height: 50vh; border-radius: 16px; background: #000; object-fit: cover; }
 /* 2026-12-11: Handla-huvudet som frostat glas – ingen platt grå rand mot bakgrundens glöd. */
 .shop-top { background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+/* M3-tokens:start – Material 3-färgschema (SchemeTonalSpot) genererat med Googles Material Color Utilities ur fröet #f57c00 (2026-12-12).
+   Alla färgroller enligt m3.material.io; skapas om med verktyget, ändra inte för hand. Ligger sist så att det gäller före äldre värden ovan. */
+  :root {
+    --primary: #8b5023; --on-primary: #ffffff; --primary-container: #ffdcc6; --on-primary-container: #6e390d;
+    --secondary: #755846; --on-secondary: #ffffff; --secondary-container: #ffdcc6; --on-secondary-container: #5b4130;
+    --tertiary: #606134; --on-tertiary: #ffffff; --tertiary-container: #e5e6ad; --on-tertiary-container: #48491f;
+    --error: #ba1a1a; --on-error: #ffffff; --error-container: #ffdad6; --on-error-container: #93000a;
+    --surface: #fff8f5; --surface-dim: #e7d7ce; --surface-bright: #fff8f5; --surface-container-lowest: #ffffff;
+    --surface-container-low: #fff1ea; --surface-container: #fcebe2; --surface-container-high: #f6e5dc; --surface-container-highest: #f0dfd7;
+    --on-surface: #221a15; --on-surface-variant: #52443c; --outline: #84746a; --outline-variant: #d7c3b7;
+    --inverse-surface: #382e29; --inverse-on-surface: #feede5; --inverse-primary: #ffb786; --scrim: #000000;
+    --shadow: #000000;
+    --primary: #f57c00; --on-primary: #2e1500;   /* appens nyckelfärg (CLAUDE.md), övriga roller ur fröet */
+    --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
+  }
+  @media (prefers-color-scheme: dark) { :root {
+    --primary: #ffb786; --on-primary: #502400; --primary-container: #6e390d; --on-primary-container: #ffdcc6;
+    --secondary: #e5bfa8; --on-secondary: #422b1b; --secondary-container: #5b4130; --on-secondary-container: #ffdcc6;
+    --tertiary: #c9ca93; --on-tertiary: #31320a; --tertiary-container: #48491f; --on-tertiary-container: #e5e6ad;
+    --error: #ffb4ab; --on-error: #690005; --error-container: #93000a; --on-error-container: #ffdad6;
+    --surface: #19120d; --surface-dim: #19120d; --surface-bright: #413731; --surface-container-lowest: #140d08;
+    --surface-container-low: #221a15; --surface-container: #261e19; --surface-container-high: #312823; --surface-container-highest: #3d332d;
+    --on-surface: #f0dfd7; --on-surface-variant: #d7c3b7; --outline: #9f8d83; --outline-variant: #52443c;
+    --inverse-surface: #f0dfd7; --inverse-on-surface: #382e29; --inverse-primary: #8b5023; --scrim: #000000;
+    --shadow: #000000;
+    --primary: #ffb871; --on-primary: #4a2800;
+    --bg: var(--surface); --card: var(--surface-container); --line: var(--outline-variant); --muted: var(--on-surface-variant);
+  } }
+/* M3-tokens:end */

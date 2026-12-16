@@ -159,3 +159,4 @@ I18N.add({
 }, [
   [/^≈ (.+) kr \(kvar (.+) kr\)$/, '≈ $1 kr ($2 kr left)'],
 ]);
+I18N.add({ 'Snabbval': 'Quick picks' });   // Design v6 (2026-12-16)

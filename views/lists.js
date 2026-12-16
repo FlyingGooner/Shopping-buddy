@@ -20,16 +20,6 @@ export function listRow(l, act = 'lopen') {
 
 // Snabbstarter i tomläget: namn + butikstyp (en butik av den typen väljs om den finns).
 export const QUICK = [['Veckohandling', 'food', '🛒'], ['Apotek', 'pharmacy', '💊'], ['Kläder', 'clothes', '👕']];
-// Cirkelrad överst på Listor (Design v6, mönster från Instagram): listorna som cirklar, ring i appens färg = varor kvar. Tryck → listan.
-function listStories(lists) {
-  return el('div', { class: 'g-stories list-stories no-swipe', role: 'list', 'aria-label': 'Snabbval' }, lists.slice(0, 12).map((l) => {
-    const k = left(l);
-    return el('button', { class: 'g-story' + (k ? ' g-new' : ''), role: 'listitem', 'data-act': 'lopen', 'data-id': l.id, 'aria-label': l.name, 'data-no-tr': '' },
-      el('span', { class: 'g-story-ring' }, el('span', { class: 'g-story-in', 'aria-hidden': 'true', text: listIcon(S.state, l) })),
-      el('span', { class: 'g-story-lbl', 'data-no-tr': '', text: l.name }));
-  }), el('button', { class: 'g-story g-add', role: 'listitem', 'data-act': 'nlopen', 'aria-label': 'Ny lista' },
-    el('span', { class: 'g-story-ring' }, el('span', { class: 'g-story-in', 'aria-hidden': 'true', text: '+' })), el('span', { class: 'g-story-lbl', text: 'Ny lista' })));
-}
 export function viewLists() {
   const g = dateGroups(S.state, today());
   if (!g.length) return [
@@ -62,7 +52,6 @@ export function viewLists() {
   return [
     el('div', { class: 'title-row' }, el('h1', { class: 'view-title', text: 'Listor' }),
       el('button', { class: 'link', 'data-act': 'lselopen', text: 'Markera' })),
-    listStories(g.flatMap((x) => x.lists)),
     g.map((x) => el('section', { class: 'group' }, el('h2', { text: x.name }), el('ul', { class: 'lists' }, x.lists.map((l) => listRow(l))))),
     el('button', { class: 'primary new-fab', 'data-act': 'nlopen', text: '+ Ny lista' }),
   ];

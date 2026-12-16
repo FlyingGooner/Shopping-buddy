@@ -1,8 +1,8 @@
 // Vy: Historik – klara listor, senast först, under månadsrubriker. Sök på vara. Handla igen kopierar listan.
 import { doneLists, norm, listIcon, storeOf, historyStats, catById } from '../store.js';
-import { S, el, shortDate, itemName, loc, storeClass, today, setOpen } from '../ui.js';
+import { S, el, shortDate, itemName, loc, storeClass, today, setOpen, dfmt } from '../ui.js';
 
-const month = (k) => { const d = new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, 1); const s = d.toLocaleDateString(loc(), { month: 'long', year: 'numeric' }); return s[0].toUpperCase() + s.slice(1); };
+const month = (k) => { const d = new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, 1); const s = dfmt(d, { month: 'long', year: 'numeric' }, loc()); return s[0].toUpperCase() + s.slice(1); };
 export function historyList() {
   const q = norm(S.hq);
   let ls = doneLists(S.state);
@@ -37,7 +37,7 @@ function svg(tag, attrs = {}, ...kids) {
 }
 function monthChart(ms) {
   const W = 320, H = 132, top = 18, base = 104, max = Math.max(1, ...ms.map((m) => m.n)), slot = W / ms.length, bw = Math.min(32, slot * 0.56);
-  const label = (k) => new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, 1).toLocaleDateString(loc(), { month: 'short' }).replace('.', '');
+  const label = (k) => dfmt(new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, 1), { month: 'short' }, loc()).replace('.', '');
   const sum = ms.map((m) => `${label(m.key)} ${m.n}`).join(', ');
   return svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': sum, 'data-no-tr': '' },
     svg('line', { class: 'ch-axis', x1: 0, x2: W, y1: base + 0.5, y2: base + 0.5 }),

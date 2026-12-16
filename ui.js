@@ -1,5 +1,9 @@
 // Delat UI-tillstånd och hjälpfunktioner för app.js och views/*.js. Rendering bara via el() (Trusted Types).
 import { load, dateKey, parseKey, catById, catalogue } from './store.js';
+// 2026-12-16 (snabbare): toLocaleDateString med inställningar bygger en ny Intl-formaterare vid varje anrop (ca 20× långsammare).
+// dfmt återanvänder en formaterare per språk och inställningar.
+const fmts = new Map();
+export const dfmt = (d, o, l = 'sv-SE') => { const k = l + JSON.stringify(o); let f = fmts.get(k); if (!f) fmts.set(k, (f = new Intl.DateTimeFormat(l, o))); return f.format(d); };
 
 export const today = () => dateKey(new Date());
 // Ett enda föränderligt objekt, så att alla moduler ser ändringar.
@@ -23,8 +27,8 @@ export const cur = () => S.state.lists.find((l) => l.id === S.open);
 export const setOpen = new Set();
 export const isEn = () => self.I18N?.lang() === 'en';
 export const loc = () => (isEn() ? 'en-GB' : 'sv-SE');
-export const shortDate = (k) => parseKey(k).toLocaleDateString('sv-SE', { day: 'numeric', month: 'numeric' });
-export const dayDate = (k) => parseKey(k).toLocaleDateString('sv-SE', { weekday: 'short', day: 'numeric', month: 'numeric' });
+export const shortDate = (k) => dfmt(parseKey(k), { day: 'numeric', month: 'numeric' }, 'sv-SE');
+export const dayDate = (k) => dfmt(parseKey(k), { weekday: 'short', day: 'numeric', month: 'numeric' }, 'sv-SE');
 // Varans namn på valt språk: katalogvaror har engelskt namn, det man skrivit själv visas som det är.
 export function itemName(it) {
   if (isEn() && it.ref) { const c = catalogue().find((x) => x.id === it.ref); if (c) return c.en; }

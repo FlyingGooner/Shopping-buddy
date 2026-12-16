@@ -68,10 +68,6 @@ export function copyPassword() {
 // Off (sb.pwdoff = 1): forgets it and asks every time, as before.
 const OFF_KEY = 'sb.pwdoff';
 export function rememberOn() { return true; }   // koden sparas alltid (2026-11-15)
-export function setRemember(on) {
-  try { if (on) localStorage.removeItem(OFF_KEY); else { localStorage.setItem(OFF_KEY, '1'); localStorage.removeItem(PWD_KEY); } } catch { /* blocked */ }
-  render();
-}
 // En backup som lästs in med en annan kod: den koden används sedan (en kod att hålla reda på, t.ex. på en ny telefon).
 function keep(pwd) {
   if (!pwd || pwd === savedPassword()) return;

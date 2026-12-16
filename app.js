@@ -707,9 +707,14 @@ function shopStep(dir) {
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installPrompt = e; if (view === 'settings') render(); });
 let filePick = false;
 app.addEventListener('click', (ev) => { if (ev.target.id === 'import-file') filePick = true; }, true);
+// D66 (2026-12-16): rita om när appen visas igen bara om dagen eller appens sparade data ändrats medan den var dold.
+const shownSig = () => { let s = today(); try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('sb.')) s += '|' + k + '=' + localStorage.getItem(k); } } catch { return Math.random(); } return s; };
+let hiddenSig = null;
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') { wakeLock(); return; }
+  if (document.visibilityState !== 'visible') { hiddenSig = shownSig(); wakeLock(); return; }
   if (filePick) { filePick = false; return; }
+  const same = hiddenSig !== null && hiddenSig === shownSig(); hiddenSig = null;
+  if (same) { wakeLock(); setTimeout(maybeAskBackup, 300); return; }
   purgeTrash(S.state, today());   // appen kan ha stått öppen över natten (som Football: uppdatera när den visas igen)
   if (!document.activeElement?.matches?.('input, textarea, select')) render(); else wakeLock();
   setTimeout(maybeAskBackup, 300);

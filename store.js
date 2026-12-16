@@ -53,7 +53,6 @@ export function validDate(k) {
 // Nästa lördag (idag om det är lördag).
 export const nextSaturday = (today) => addDays(today, (6 - parseKey(today).getDay() + 7) % 7);
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-export const clone = (x) => JSON.parse(JSON.stringify(x));
 // Jämförelse: små bokstäver, utan accenter (tandkram hittar tandkräm).
 export const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
 export const catalogue = () => (Array.isArray(globalThis.ITEMS) ? globalThis.ITEMS : []);

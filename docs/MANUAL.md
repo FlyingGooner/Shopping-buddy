@@ -69,9 +69,9 @@ Hjälp i appen (Inställningar → Hjälp och manual) byggs från den här filen
 - Appen påminner om backup varje månad (ändra under Data). Radera all data ligger sist under Fler val.
 
 ## Installera som app
-![Android: Chrome-menyn ⋮ → Installera app](manual/install-android.png)
+![Android: Chrome-menyn ⋮ → Installera app](manual/install-android.webp)
 - Android (Chrome): öppna appens länk, tryck ⋮ uppe till höger och välj Installera app.
-![iPhone: Safari → Dela → Lägg till på hemskärmen](manual/install-ios.png)
+![iPhone: Safari → Dela → Lägg till på hemskärmen](manual/install-ios.webp)
 - iPhone (Safari): öppna länken i Safari, tryck Dela och välj Lägg till på hemskärmen → Lägg till.
 
 ## Integritet

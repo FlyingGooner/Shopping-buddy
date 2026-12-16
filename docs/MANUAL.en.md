@@ -69,9 +69,9 @@ The in-app Help (Settings → Help and manual) is built from this file with `nod
 - The app reminds you to back up every month (change under Data). Delete all data is last under More options.
 
 ## Install as an app
-![Android: Chrome menu ⋮ → Install app](manual/install-android-en.png)
+![Android: Chrome menu ⋮ → Install app](manual/install-android-en.webp)
 - Android (Chrome): open the app link, tap ⋮ at the top right and choose Install app.
-![iPhone: Safari → Share → Add to Home Screen](manual/install-ios-en.png)
+![iPhone: Safari → Share → Add to Home Screen](manual/install-ios-en.webp)
 - iPhone (Safari): open the link in Safari, tap Share and choose Add to Home Screen → Add.
 
 ## Privacy

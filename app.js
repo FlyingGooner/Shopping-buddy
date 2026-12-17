@@ -707,6 +707,13 @@ function shopStep(dir) {
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installPrompt = e; if (view === 'settings') render(); });
 let filePick = false;
 app.addEventListener('click', (ev) => { if (ev.target.id === 'import-file') filePick = true; }, true);
+// 2026-12-17: utfällt innehåll tonar in bara när användaren själv fäller ut (styles.css, d-in). I nästa bildruta, när den är
+// öppen: Chrome startar inte animeringen om klassen sätts medan innehållet är dolt.
+document.addEventListener('click', (ev) => {
+  const sum = ev.target.closest && ev.target.closest('summary'), d = sum && sum.parentElement;
+  if (!(d instanceof HTMLDetailsElement) || d.open) return;
+  requestAnimationFrame(() => { if (!d.open) return; d.classList.add('d-in'); setTimeout(() => d.classList.remove('d-in'), 420); });
+}, true);
 // D66 (2026-12-16): rita om när appen visas igen bara om dagen eller appens sparade data ändrats medan den var dold.
 const shownSig = () => { let s = today(); try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('sb.')) s += '|' + k + '=' + localStorage.getItem(k); } } catch { return Math.random(); } return s; };
 let hiddenSig = null;

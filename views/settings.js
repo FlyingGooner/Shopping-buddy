@@ -23,7 +23,7 @@ export function viewSettings() {
     el('summary', {}, el('span', { class: 'set-title', text: title }), hint ? el('span', { class: 'set-hint', text: hint }) : null),
     el('div', { class: 'set-body' }, kids));
   const group = (id, title, hint, ...kids) => el('details', { class: 'set-group-wrap', 'data-sec': 'g-' + id, open: setOpen.has('g-' + id) },
-    el('summary', { class: 'set-group' }, el('span', { class: 'set-gtitle', text: title }), el('span', { class: 'set-hint', text: hint })), kids);
+    el('summary', { class: 'set-group' }, el('span', { class: 'set-gtitle', text: title }), el('span', { class: 'set-hint' }, hint.split(' · ').map((x, i) => [i ? '\u00a0· ' : null, el('span', { class: 'hint-seg', text: x })]))), kids);   // 2026-12-18: varje del hålls ihop, raden bryts bara efter ·
   const st = S.state, last = st.backup.last, old = !last || addDays(last, 30) <= today();
   const used = storageUsed(), full = used >= STORAGE_QUOTA * 0.8;
   const mb = (n) => (n / 1e6).toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

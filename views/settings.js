@@ -32,7 +32,7 @@ export function viewSettings() {
   const oq = norm(S.oq), own = st.own.filter((o) => !oq || norm(o.name).includes(oq)).slice(0, 100);
   return [
     el('h1', { class: 'view-title', text: 'Inställningar' }),
-    group('shop', 'Butiker och varor', `${st.stores.length} butiker · ${st.tpls.length} mallar · ${st.own.length} egna varor`,
+    group('shop', 'Butiker och varor', `${st.stores.length} ${st.stores.length === 1 ? 'butik' : 'butiker'} · ${st.tpls.length} ${st.tpls.length === 1 ? 'mall' : 'mallar'} · ${st.own.length} ${st.own.length === 1 ? 'egen vara' : 'egna varor'}`,
       sec('stores', 'Butiker', st.stores.length ? `${st.stores.length} st` : 'Inga',
         el('p', { class: 'muted small', text: 'Varje butik har en typ och sin egen gångordning – i den ordningen visas varorna i listan.' }),
         st.stores.length ? el('ul', { class: 'edit-list' }, st.stores.map((s) => el('li', { class: storeClass(s) },

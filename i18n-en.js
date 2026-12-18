@@ -114,7 +114,7 @@ I18N.add({
   [/^Visa papperskorgen \((\d+)\)$/, 'Show the trash ($1)'],
   [/^Töm papperskorgen \((\d+)\)\?$/, 'Empty the trash ($1)?'],
   [/^Radera (.+)\?$/, (g) => `Delete ${g[1]}?`],
-  [/^(\d+) butiker · (\d+) mallar · (\d+) egna varor$/, '$1 stores · $2 templates · $3 own items'],
+  [/^(\d+) (butik|butiker) · (\d+) (mall|mallar) · (\d+) (egen vara|egna varor)$/, (g) => `${g[1]} ${g[2] === 'butik' ? 'store' : 'stores'} · ${g[3]} ${g[4] === 'mall' ? 'template' : 'templates'} · ${g[5]} ${g[6] === 'egen vara' ? 'own item' : 'own items'}`],   // 2026-12-18 ental
   [/^(\d+) st$/, '$1'],
   [/^(\d+) dolda$/, '$1 hidden'],
   [/^(\d+) listor$/, '$1 lists'],

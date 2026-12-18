@@ -59,10 +59,10 @@ function statsCard() {
   const maxT = st.top[0]?.n || 1, maxS = st.stores[0]?.n || 1;
   return el('details', { class: 'card stats', 'data-sec': 'stats', open: setOpen.has('stats') },
     el('summary', { class: 'stats-sum' }, el('span', { class: 'set-title', text: 'Statistik' }), el('span', { class: 'set-hint', text: st.lists === 1 ? '1 klar lista' : `${st.lists} klara listor` })),
-    el('h3', { class: 'sub-h', text: 'Klara listor per månad' }), monthChart(st.months),
-    st.top.length ? [el('h3', { class: 'sub-h', text: 'Mest köpta varor' }),
+    el('h2', { class: 'sub-h', text: 'Klara listor per månad' }), monthChart(st.months),
+    st.top.length ? [el('h2', { class: 'sub-h', text: 'Mest köpta varor' }),
       el('ol', { class: 'bars' }, st.top.map((t) => barRow(catById(t.cat).icon, itemName(t), t.n, maxT)))] : null,
-    el('h3', { class: 'sub-h', text: 'Per butik' }),
+    el('h2', { class: 'sub-h', text: 'Per butik' }),
     el('ul', { class: 'bars' }, st.stores.map((x) => barRow(x.store ? x.store.icon : '🛍️', x.store ? x.store.name : 'Ingen butik', x.n, maxS, storeClass(x.store), !!x.store))));
 }
 export function viewHistory() {

@@ -50,10 +50,10 @@ export function itemGroups(l, big = false, act = 'itog') {
   const gs = groups(l, st, false), done = l.items.filter((x) => x.done);
   return [
     gs.map((g) => el('section', { class: 'cat-group' },
-      el('h3', { class: 'cat-h' }, el('span', { class: 'cat-ic', 'aria-hidden': 'true', text: catById(g.cat).icon }), el('span', { class: 'cat-name', text: catById(g.cat).name }),
+      el('h2', { class: 'cat-h' }, el('span', { class: 'cat-ic', 'aria-hidden': 'true', text: catById(g.cat).icon }), el('span', { class: 'cat-name', text: catById(g.cat).name }),
         el('span', { class: 'cat-n', 'aria-hidden': 'true', 'data-no-tr': '', text: String(g.items.length) })),
       el('ul', { class: 'items' }, g.items.map((it) => itemRow(it, big, act))))),
-    done.length ? el('section', { class: 'cat-group done-group' }, el('h3', { class: 'cat-h', text: `Avbockat (${done.length})` }),
+    done.length ? el('section', { class: 'cat-group done-group' }, el('h2', { class: 'cat-h', text: `Avbockat (${done.length})` }),
       el('ul', { class: 'items' }, groups(l, st, true).flatMap((g) => g.items).map((it) => itemRow(it, big, act)))) : null,
   ];
 }

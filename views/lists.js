@@ -28,10 +28,10 @@ export function viewLists() {
       el('div', { class: 'empty-icon', 'aria-hidden': 'true', text: '🛒' }),
       el('h2', { class: 'empty-title', text: 'Inga listor än' }),
       el('p', { class: 'muted', text: 'Gör en lista för ett tillfälle eller en butik. Varorna sorteras i butikens gångordning.' }),
-      el('h3', { class: 'sub-h', text: 'Snabbstart' }),
+      el('h2', { class: 'sub-h', text: 'Snabbstart' }),
       el('div', { class: 'chips quick-chips' }, QUICK.map(([name, type, icon]) => el('button', { class: 'chip', 'data-act': 'nlquick', 'data-id': type },
         el('span', { 'aria-hidden': 'true', text: icon + ' ' }), el('span', { text: name })))),
-      S.state.tpls.length ? [el('h3', { class: 'sub-h', text: 'Från mall' }),
+      S.state.tpls.length ? [el('h2', { class: 'sub-h', text: 'Från mall' }),
         el('div', { class: 'chips' }, S.state.tpls.slice(0, 6).map((t) => el('button', { class: 'chip', 'data-act': 'nltpl', 'data-id': t.id, 'data-no-tr': '', text: t.name })))] : null,
       el('button', { class: 'primary empty-new', 'data-act': 'nlopen', text: '+ Ny lista' })),
   ];
